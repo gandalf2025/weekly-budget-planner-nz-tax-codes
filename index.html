@@ -88,7 +88,7 @@
                 <!-- Username & Cloud Controls -->
                 <div class="flex items-center space-x-2">
                     <div class="relative">
-                        <input type="text" id="usernameInput" value="denali" placeholder="Username (e.g. denali, alex99)"
+                        <input type="text" id="usernameInput" value="" placeholder="Username (e.g. denali, alex99)"
                             class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-blue-500 w-44 font-medium">
                     </div>
                     <button onclick="loadUserProfile()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center space-x-1">
@@ -1331,7 +1331,6 @@
         window.addEventListener('DOMContentLoaded', () => {
             setupEventListeners();
             applyLoadedProfileToUI();
-            loadUserProfile("denali");
         });
     </script>
 </body>
