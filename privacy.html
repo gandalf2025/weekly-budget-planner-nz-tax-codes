@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en-NZ" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Privacy policy for the NZ Pay & Weekly Budget Planner, including local storage, Google sign-in, Firebase cloud sync and optional Google Calendar access.">
+    <meta name="author" content="gandalf2025">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#020617">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <link rel="canonical" href="https://nzbudgetplanner.com/privacy.html">
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+    <title>Privacy Policy | NZ Pay &amp; Weekly Budget Planner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-full bg-slate-950 text-slate-100 antialiased">
+    <header class="border-b border-slate-800 bg-slate-900">
+        <div class="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-5">
+            <a href="/" class="font-bold text-white hover:text-blue-300">NZ Pay &amp; Budget Planner</a>
+            <a href="/" class="text-sm text-blue-300 underline hover:text-blue-200">Back to planner</a>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-4xl space-y-8 px-4 py-10 sm:px-6">
+        <section>
+            <p class="text-sm font-medium text-blue-300">Last updated: 4 December 2026</p>
+            <h1 class="mt-2 text-3xl font-bold text-white">Privacy Policy</h1>
+            <p class="mt-4 leading-7 text-slate-300">
+                This policy explains how the NZ Pay &amp; Weekly Budget Planner
+                ("the planner") handles information when you use
+                <a class="text-blue-300 underline" href="https://nzbudgetplanner.com/">nzbudgetplanner.com</a>.
+                The planner is maintained by
+                <a class="text-blue-300 underline" href="https://github.com/gandalf2025">gandalf2025</a>.
+                You can use the planner without signing in or connecting a calendar.
+            </p>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="text-xl font-semibold text-white">Information you enter</h2>
+            <p class="leading-7 text-slate-300">
+                The planner may store the information you enter to calculate pay
+                and save your budgets: hourly rate, tax and KiwiSaver settings,
+                hours, break settings, weekly budget allocations, and expense
+                goal names, amounts and dates. Treat this as personal financial
+                information and only enter what you are comfortable storing.
+            </p>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="text-xl font-semibold text-white">Where your information is stored</h2>
+            <ul class="list-disc space-y-2 pl-6 leading-7 text-slate-300">
+                <li>
+                    <strong class="text-slate-100">On your device:</strong>
+                    The planner saves your profile in this browser's local
+                    storage, even if you do not sign in. It remains until you
+                    clear this site's browser data or remove it yourself.
+                </li>
+                <li>
+                    <strong class="text-slate-100">Firebase cloud sync (optional):</strong>
+                    If you sign in with Google, the planner saves your profile
+                    in Firebase Realtime Database under your Firebase account
+                    identifier so it can sync between your devices. The
+                    database rules are intended to restrict each profile to
+                    its signed-in account. The Firebase project owner can
+                    administer the database.
+                </li>
+                <li>
+                    Signing out does not delete your cloud profile. It removes
+                    the signed-in profile's local cached copy after a
+                    successful final sync, but leaves the cloud copy available
+                    for your next sign-in.
+                </li>
+            </ul>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="text-xl font-semibold text-white">Google sign-in</h2>
+            <p class="leading-7 text-slate-300">
+                If you choose Google sign-in, Google and Firebase process
+                information needed to authenticate you. The planner receives
+                your Firebase user identifier and, when provided, your Google
+                account email for sign-in status. The planner uses these to
+                associate your saved profile with your account; it does not
+                receive your Google password.
+            </p>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="text-xl font-semibold text-white">Optional Google Calendar access</h2>
+            <p class="leading-7 text-slate-300">
+                Calendar access is optional and separate from Google
+                sign-in. If you connect a calendar and approve the
+                <code class="rounded bg-slate-800 px-1.5 py-0.5 text-slate-200">calendar.readonly</code>
+                permission, the planner requests events for the week you select.
+                Google sends those events directly to your browser, where the
+                planner looks for event titles containing "shift" and ignores
+                all-day events. It saves only matching timed shift titles,
+                dates, calculated durations and event identifiers to your
+                local profile and, when signed in, your Firebase profile.
+                Other event details are not saved by the planner. The selected
+                calendar identifier and Calendar OAuth client ID are saved
+                with your profile.
+            </p>
+            <p class="leading-7 text-slate-300">
+                The planner does not send calendar event data to its own
+                application server. The Google access token is used in the
+                browser to request events and is not written into the planner
+                profile. You can revoke the planner's Calendar permission in
+                your Google Account's third-party connections settings.
+            </p>
+            <p class="leading-7 text-slate-300">
+                The planner uses Google user data only to provide the
+                calendar-based shift planning features you request. It does
+                not use Google Calendar data for advertising. The planner's
+                use and transfer of information received from Google APIs
+                complies with the
+                <a class="text-blue-300 underline" href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+                including its Limited Use requirements.
+            </p>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="text-xl font-semibold text-white">Service providers and sharing</h2>
+            <p class="leading-7 text-slate-300">
+                The planner does not sell your profile information or share it
+                with advertisers. It relies on third-party services to operate:
+                GitHub Pages hosts the website; Google provides sign-in and,
+                if enabled, Calendar; Firebase stores authenticated cloud
+                profiles; and Tailwind CSS, Google Identity Services and
+                Firebase libraries are loaded from their respective providers.
+                When your browser connects to these services, they may receive
+                standard connection information such as your IP address and
+                browser/device details under their own privacy policies.
+            </p>
+            <p class="leading-7 text-slate-300">
+                The site does not currently load Google Analytics or send
+                analytics events.
+            </p>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="text-xl font-semibold text-white">Retention, access and deletion</h2>
+            <p class="leading-7 text-slate-300">
+                Local information stays in your browser until you clear it.
+                Cloud information stays in Firebase until it is deleted.
+                There is currently no in-app control to delete a cloud profile.
+                To request access to, correction of, or deletion of information
+                associated with your account, contact the maintainer through
+                <a class="text-blue-300 underline" href="https://github.com/gandalf2025">GitHub</a>.
+                Do not post personal or financial information publicly. You can
+                also revoke Google access in your Google Account settings;
+                revoking permission does not itself delete information already
+                stored on your device or in Firebase.
+            </p>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="text-xl font-semibold text-white">Security and changes</h2>
+            <p class="leading-7 text-slate-300">
+                The planner uses account-scoped Firebase database rules for
+                cloud profiles, but no internet service can guarantee perfect
+                security. Use a device and browser you trust, sign out on
+                shared devices, and avoid entering information you do not want
+                stored online. This policy may be updated as the planner
+                changes; the date above identifies its latest revision.
+            </p>
+        </section>
+
+        <p class="border-t border-slate-800 pt-5 text-sm text-slate-400">
+            <a href="/" class="text-blue-300 underline hover:text-blue-200">Return to the planner</a>
+        </p>
+    </main>
+</body>
+</html>

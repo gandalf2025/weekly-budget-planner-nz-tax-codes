@@ -3,6 +3,9 @@
 A browser-based weekly pay and budget planner. GitHub Pages serves the app from
 [`index.html`](./index.html).
 
+The public privacy policy is available at [`privacy.html`](./privacy.html) and
+linked from the bottom of the planner homepage.
+
 Budgets are saved on the current device and, after Google sign-in, synced to
 Firebase Realtime Database under the signed-in user's Firebase UID. Each
 week's hours and allocations are kept separately. Google Calendar sync imports
