@@ -36,15 +36,74 @@ not a password. Do not put a service-account key or OAuth client secret in this
 site. The Realtime Database rules in [`database.rules.json`](./database.rules.json)
 allow a signed-in user to access only
 `users/{their Firebase UID}/profile`; all other paths remain denied.
-Older username-keyed database records are not imported or exposed by these
-rules. The first sign-in creates a UID-scoped profile from the current local
-budget when no cloud profile exists.
+The rules also reject profile writes that are not in the encrypted-v1 format,
+so an older open app tab cannot silently replace an encrypted profile with
+plaintext. Existing plaintext profiles remain readable by their owner for
+migration on sign-in; the rules file does not automatically publish itself
+when the website is deployed. In Firebase Console, open **Realtime Database
+→ Rules**, replace the rules with this file, and click **Publish**. Do this
+before relying on the encrypted-profile write restriction.
+
+Before a cloud profile is written, the browser encrypts it with AES-GCM using
+a random key. That key is wrapped by a key derived from the user's separate
+vault passphrase (PBKDF2-SHA-256, 600,000 iterations, random salt) and by a
+one-time 256-bit recovery key. Neither secret is sent to Firebase or saved in
+browser storage; the recovery key is displayed once during setup. A
+Firebase project owner can see ciphertext and technical metadata, but cannot
+decrypt a migrated profile using database access alone. Encryption covers the
+planner profile, not Firebase Authentication metadata such as account UID or
+email. This is client-side encryption and does not protect against a malicious
+website update: the site maintainer controls the code served to browsers and
+could change it to capture information entered in the page.
+
+On the first sign-in after this feature is deployed, each account must create
+a vault to encrypt its existing cloud profile. On other devices, enter the
+same passphrase or recovery key to unlock it. The encryption key stays only
+in page memory, so unlock again after a reload or in a new browser session.
+Until an account completes that migration, its old Firebase profile remains
+plaintext and visible to the project owner. The recovery key is displayed
+once during setup and is not saved by the site. If you forget the passphrase,
+use the recovery key to unlock the profile; losing both means the cloud
+profile cannot be recovered. The Google account password cannot unlock or
+reset the vault. Choose a unique passphrase with at least 12 non-space
+characters.
+Migrating replaces the live database record, but does not erase any
+previously downloaded exports or database backup snapshots. Check Firebase
+backup settings and remove any historical backups or exports containing
+plaintext before claiming that all stored copies are encrypted.
+This migration covers only `users/{uid}/profile`. If the Firebase project
+contains older username-keyed records from an earlier app version, inspect
+and remove those separately after confirming they are no longer needed; this
+app cannot migrate them.
+
+The browser's local profile/cache remains in that browser's local storage and
+is not encrypted by the planner. It is not sent to the site maintainer, but
+someone with access to that browser profile, device, or a suitably privileged
+browser extension may read it. Use a trusted device and sign out on shared
+devices. Cloud encryption requires HTTPS and browser Web Crypto support; never
+enter a vault passphrase on a page with a browser certificate warning.
 
 Google sign-in and Firebase Realtime Database can be used on Firebase's free
 Spark plan, subject to its current quotas. Do not upgrade to a billing plan
 unless you intentionally want paid usage. Cloud data is private per account
-after the UID-scoped rules are published. The app is still a public website;
-use a device you trust and sign out when using a shared device.
+after the UID-scoped rules are published and cloud profiles are migrated to
+the encrypted format.
+
+## Custom-domain HTTPS
+
+GitHub Pages provisions the TLS certificate automatically; no certificate
+purchase or manual certificate upload is needed. The current Pages
+configuration for `nzbudgetplanner.com` reports HTTPS enforcement off, and a
+DNS check found an unexpected apex A record (`162.255.119.199`). Remove that
+record at the domain's DNS provider and keep the four GitHub Pages A records:
+`185.199.108.153`, `185.199.109.153`, `185.199.110.153`, and
+`185.199.111.153`. Then wait for DNS propagation and certificate provisioning.
+GitHub says DNS changes can take up to 24 hours to propagate and HTTPS can
+take up to an hour after correct configuration. If HTTPS is still unavailable,
+remove and re-add `nzbudgetplanner.com` in **Repository Settings → Pages** to
+trigger certificate provisioning, then select **Enforce HTTPS** once GitHub
+offers it. Until the custom domain has a valid certificate, use the HTTPS
+GitHub Pages URL rather than bypassing a browser warning.
 
 ## Set up Google sign-in and cloud sync
 

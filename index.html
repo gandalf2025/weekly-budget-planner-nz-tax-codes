@@ -538,6 +538,42 @@
         </div>
     </footer>
 
+    <div id="cloudVaultModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-[70] flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="cloudVaultTitle">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+            <h2 id="cloudVaultTitle" class="text-xl font-bold text-white">Unlock your private cloud profile</h2>
+            <p id="cloudVaultDescription" class="mt-2 text-sm leading-6 text-slate-300"></p>
+            <form id="cloudVaultForm" onsubmit="handleCloudVaultSubmit(event)" class="mt-5 space-y-4">
+                <div id="cloudVaultCredentials" class="space-y-3">
+                    <div>
+                        <label id="cloudVaultSecretLabel" for="cloudVaultSecret" class="block text-sm font-medium text-slate-200">Vault passphrase</label>
+                        <input id="cloudVaultSecret" type="password" autocomplete="off" maxlength="256" required class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-blue-500 focus:outline-none">
+                        <p id="cloudVaultSecretHint" class="mt-1 text-xs text-slate-400"></p>
+                    </div>
+                    <div id="cloudVaultConfirmGroup" class="hidden">
+                        <label for="cloudVaultConfirm" class="block text-sm font-medium text-slate-200">Confirm passphrase</label>
+                        <input id="cloudVaultConfirm" type="password" autocomplete="new-password" maxlength="256" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-blue-500 focus:outline-none">
+                    </div>
+                </div>
+                <div id="cloudVaultRecoveryPanel" class="hidden rounded-xl border border-amber-700/70 bg-amber-950/30 p-4">
+                    <p class="text-sm font-semibold text-amber-200">Save your one-time recovery key</p>
+                    <p class="mt-1 text-xs leading-5 text-amber-100/80">It is shown only once and is not sent to Firebase. Store it somewhere private and separate from your passphrase.</p>
+                    <code id="cloudVaultRecoveryKey" class="mt-3 block select-all break-all rounded-lg bg-slate-950 p-3 text-sm text-white"></code>
+                    <button type="button" onclick="copyCloudVaultRecoveryKey()" class="mt-2 rounded-lg border border-amber-700 px-3 py-1.5 text-xs text-amber-100 hover:bg-amber-900/50">Copy recovery key</button>
+                    <label class="mt-3 flex items-start gap-2 text-xs leading-5 text-slate-200">
+                        <input id="cloudVaultRecoverySaved" type="checkbox" class="mt-1">
+                        <span>I have saved this recovery key. I understand the profile cannot be recovered if I lose both it and my passphrase.</span>
+                    </label>
+                </div>
+                <p id="cloudVaultError" role="alert" class="hidden rounded-lg border border-rose-800 bg-rose-950/50 p-3 text-sm text-rose-200"></p>
+                <div class="flex flex-wrap justify-end gap-2 border-t border-slate-800 pt-4">
+                    <button type="button" onclick="cancelCloudVaultDialog()" class="rounded-lg bg-slate-800 px-3 py-2 text-sm text-slate-200 hover:bg-slate-700">Cancel and sign out</button>
+                    <button id="cloudVaultRecoveryToggle" type="button" onclick="toggleCloudVaultSecretMode()" class="hidden rounded-lg bg-slate-800 px-3 py-2 text-sm text-slate-200 hover:bg-slate-700">Use recovery key</button>
+                    <button id="cloudVaultSubmit" type="submit" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500">Unlock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Modal: Edit Pay & Tax Profile Settings -->
     <div id="profileModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl relative">
@@ -750,6 +786,8 @@
             sliders: { rent: 220, food: 50, debt: 140, fun: 0, save: 0, other: 0 }
         };
         const PROFILE_STORAGE_KEY = "nz-budget-planner-profile-v1";
+        const CLOUD_VAULT_FORMAT = "nz-budget-planner-encrypted-profile-v1";
+        const CLOUD_VAULT_KDF_ITERATIONS = 600000;
         const FIREBASE_CONFIG = {
             apiKey: "AIzaSyBy_5_1dRmhN7C6cqN93UagglYR2LelLUY",
             authDomain: "user-ids-for-budget-planner.firebaseapp.com",
@@ -782,6 +820,16 @@
         let cloudProfileRef = null;
         let cloudProfileListener = null;
         let cloudSaveTimer = null;
+        let cloudVaultKey = null;
+        let cloudVaultUid = null;
+        let cloudVaultMetadata = null;
+        let cloudVaultDialogMode = null;
+        let cloudVaultSecretMode = "passphrase";
+        let cloudVaultDialogResolve = null;
+        let cloudVaultDialogPromise = null;
+        let cloudVaultUidPending = null;
+        let cloudVaultEnvelopePending = null;
+        let pendingVaultRecoveryKey = null;
         let isApplyingCloudProfile = false;
         let isDeletingSavedData = false;
         const pendingCloudWrites = new Set();
@@ -1792,8 +1840,404 @@
             }
         }
 
+        function requireSecureVaultCrypto() {
+            if (!window.isSecureContext || !window.crypto?.subtle) {
+                throw new Error("Private cloud sync requires a secure HTTPS connection and a browser with Web Crypto support.");
+            }
+        }
+
+        function bytesToBase64(bytes) {
+            let binary = "";
+            bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+            return window.btoa(binary);
+        }
+
+        function base64ToBytes(value) {
+            return Uint8Array.from(window.atob(value), (character) => character.charCodeAt(0));
+        }
+
+        function bytesToBase64Url(bytes) {
+            return bytesToBase64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+        }
+
+        function base64UrlToBytes(value) {
+            const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+            return base64ToBytes(base64.padEnd(Math.ceil(base64.length / 4) * 4, "="));
+        }
+
+        function cloudVaultKeyAdditionalData() {
+            return new TextEncoder().encode(`${CLOUD_VAULT_FORMAT}:key`);
+        }
+
+        function cloudProfileAdditionalData(uid) {
+            return new TextEncoder().encode(`${CLOUD_VAULT_FORMAT}:${uid}`);
+        }
+
+        async function deriveCloudVaultWrappingKey(passphrase, salt, iterations = CLOUD_VAULT_KDF_ITERATIONS) {
+            const material = await window.crypto.subtle.importKey(
+                "raw",
+                new TextEncoder().encode(passphrase),
+                "PBKDF2",
+                false,
+                ["deriveKey"]
+            );
+            return window.crypto.subtle.deriveKey(
+                { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+                material,
+                { name: "AES-GCM", length: 256 },
+                false,
+                ["encrypt", "decrypt"]
+            );
+        }
+
+        async function encryptVaultKey(rawVaultKey, wrappingKey) {
+            const iv = window.crypto.getRandomValues(new Uint8Array(12));
+            const ciphertext = await window.crypto.subtle.encrypt(
+                { name: "AES-GCM", iv, additionalData: cloudVaultKeyAdditionalData() },
+                wrappingKey,
+                rawVaultKey
+            );
+            return { iv: bytesToBase64(iv), ciphertext: bytesToBase64(new Uint8Array(ciphertext)) };
+        }
+
+        function isEncryptedCloudProfile(profile) {
+            return Boolean(profile && typeof profile === "object" &&
+                profile.format === CLOUD_VAULT_FORMAT && profile.version === 1);
+        }
+
+        function getCloudVaultMetadata(envelope) {
+            if (!isEncryptedCloudProfile(envelope) ||
+                envelope.kdf?.name !== "PBKDF2" ||
+                envelope.kdf?.hash !== "SHA-256" ||
+                envelope.kdf?.iterations !== CLOUD_VAULT_KDF_ITERATIONS ||
+                typeof envelope.kdf?.salt !== "string" ||
+                typeof envelope.wrappedKey?.iv !== "string" ||
+                typeof envelope.wrappedKey?.ciphertext !== "string" ||
+                typeof envelope.recoveryWrap?.iv !== "string" ||
+                typeof envelope.recoveryWrap?.ciphertext !== "string" ||
+                typeof envelope.profile?.iv !== "string" ||
+                typeof envelope.profile?.ciphertext !== "string") {
+                throw new Error("The encrypted cloud profile has an unsupported or invalid format.");
+            }
+            if (base64ToBytes(envelope.kdf.salt).length !== 16 ||
+                base64ToBytes(envelope.wrappedKey.iv).length !== 12 ||
+                base64ToBytes(envelope.wrappedKey.ciphertext).length !== 48 ||
+                base64ToBytes(envelope.recoveryWrap.iv).length !== 12 ||
+                base64ToBytes(envelope.recoveryWrap.ciphertext).length !== 48 ||
+                base64ToBytes(envelope.profile.iv).length !== 12) {
+                throw new Error("The encrypted cloud profile has invalid cryptographic parameters.");
+            }
+            return {
+                format: CLOUD_VAULT_FORMAT,
+                version: 1,
+                kdf: { ...envelope.kdf },
+                wrappedKey: { ...envelope.wrappedKey },
+                recoveryWrap: { ...envelope.recoveryWrap }
+            };
+        }
+
+        async function decryptCloudProfilePayload(envelope, uid, vaultKey) {
+            getCloudVaultMetadata(envelope);
+            const plaintext = await window.crypto.subtle.decrypt(
+                {
+                    name: "AES-GCM",
+                    iv: base64ToBytes(envelope.profile.iv),
+                    additionalData: cloudProfileAdditionalData(uid)
+                },
+                vaultKey,
+                base64ToBytes(envelope.profile.ciphertext)
+            );
+            const profile = JSON.parse(new TextDecoder().decode(plaintext));
+            if (!profile || typeof profile !== "object" || Array.isArray(profile)) {
+                throw new Error("The decrypted profile has an invalid format.");
+            }
+            return profile;
+        }
+
+        async function createCloudVault(passphrase, uid) {
+            requireSecureVaultCrypto();
+            const rawVaultKey = window.crypto.getRandomValues(new Uint8Array(32));
+            const vaultKey = await window.crypto.subtle.importKey(
+                "raw",
+                rawVaultKey,
+                { name: "AES-GCM" },
+                false,
+                ["encrypt", "decrypt"]
+            );
+            const salt = window.crypto.getRandomValues(new Uint8Array(16));
+            const wrappingKey = await deriveCloudVaultWrappingKey(passphrase, salt);
+            const recoveryBytes = window.crypto.getRandomValues(new Uint8Array(32));
+            const recoveryKey = bytesToBase64Url(recoveryBytes);
+            const recoveryWrappingKey = await window.crypto.subtle.importKey(
+                "raw",
+                recoveryBytes,
+                { name: "AES-GCM" },
+                false,
+                ["encrypt", "decrypt"]
+            );
+            const metadata = {
+                format: CLOUD_VAULT_FORMAT,
+                version: 1,
+                kdf: {
+                    name: "PBKDF2",
+                    hash: "SHA-256",
+                    iterations: CLOUD_VAULT_KDF_ITERATIONS,
+                    salt: bytesToBase64(salt)
+                },
+                wrappedKey: await encryptVaultKey(rawVaultKey, wrappingKey),
+                recoveryWrap: await encryptVaultKey(rawVaultKey, recoveryWrappingKey)
+            };
+            rawVaultKey.fill(0);
+            recoveryBytes.fill(0);
+            cloudVaultKey = vaultKey;
+            cloudVaultUid = uid;
+            cloudVaultMetadata = metadata;
+            return recoveryKey;
+        }
+
+        async function decryptCloudVaultProfile(envelope, uid, secret, secretMode) {
+            requireSecureVaultCrypto();
+            const metadata = getCloudVaultMetadata(envelope);
+            let wrappingKey;
+            if (secretMode === "recovery") {
+                const recoveryBytes = base64UrlToBytes(secret.trim());
+                if (recoveryBytes.length !== 32) throw new Error("The recovery key is not valid.");
+                wrappingKey = await window.crypto.subtle.importKey(
+                    "raw",
+                    recoveryBytes,
+                    { name: "AES-GCM" },
+                    false,
+                    ["decrypt"]
+                );
+            } else {
+                wrappingKey = await deriveCloudVaultWrappingKey(
+                    secret,
+                    base64ToBytes(metadata.kdf.salt),
+                    metadata.kdf.iterations
+                );
+            }
+            const wrappedKey = secretMode === "recovery" ? metadata.recoveryWrap : metadata.wrappedKey;
+            const rawVaultKey = new Uint8Array(await window.crypto.subtle.decrypt(
+                {
+                    name: "AES-GCM",
+                    iv: base64ToBytes(wrappedKey.iv),
+                    additionalData: cloudVaultKeyAdditionalData()
+                },
+                wrappingKey,
+                base64ToBytes(wrappedKey.ciphertext)
+            ));
+            const vaultKey = await window.crypto.subtle.importKey(
+                "raw",
+                rawVaultKey,
+                { name: "AES-GCM" },
+                false,
+                ["encrypt", "decrypt"]
+            );
+            rawVaultKey.fill(0);
+            const profile = await decryptCloudProfilePayload(envelope, uid, vaultKey);
+            cloudVaultKey = vaultKey;
+            cloudVaultUid = uid;
+            cloudVaultMetadata = metadata;
+            return profile;
+        }
+
+        async function encryptCloudProfile(profile, uid) {
+            if (!cloudVaultKey || cloudVaultUid !== uid || !cloudVaultMetadata) {
+                throw new Error("Unlock this account's private cloud profile before syncing.");
+            }
+            const iv = window.crypto.getRandomValues(new Uint8Array(12));
+            const ciphertext = await window.crypto.subtle.encrypt(
+                { name: "AES-GCM", iv, additionalData: cloudProfileAdditionalData(uid) },
+                cloudVaultKey,
+                new TextEncoder().encode(JSON.stringify(profile))
+            );
+            return {
+                ...cloudVaultMetadata,
+                profile: { iv: bytesToBase64(iv), ciphertext: bytesToBase64(new Uint8Array(ciphertext)) }
+            };
+        }
+
+        function openCloudVaultDialog(mode, envelope = null, uid = null) {
+            requireSecureVaultCrypto();
+            if (cloudVaultDialogPromise) return cloudVaultDialogPromise;
+            cloudVaultDialogMode = mode;
+            cloudVaultSecretMode = "passphrase";
+            cloudVaultUidPending = uid;
+            cloudVaultEnvelopePending = envelope;
+            pendingVaultRecoveryKey = null;
+            const modal = document.getElementById("cloudVaultModal");
+            const description = document.getElementById("cloudVaultDescription");
+            const title = document.getElementById("cloudVaultTitle");
+            const secret = document.getElementById("cloudVaultSecret");
+            const confirm = document.getElementById("cloudVaultConfirm");
+            const recoveryPanel = document.getElementById("cloudVaultRecoveryPanel");
+            const credentials = document.getElementById("cloudVaultCredentials");
+            const recoveryToggle = document.getElementById("cloudVaultRecoveryToggle");
+            const submit = document.getElementById("cloudVaultSubmit");
+            document.getElementById("cloudVaultError").className =
+                "hidden rounded-lg border border-rose-800 bg-rose-950/50 p-3 text-sm text-rose-200";
+            document.getElementById("cloudVaultRecoverySaved").checked = false;
+            document.getElementById("cloudVaultRecoverySaved").onchange = updateCloudVaultRecoveryContinueButton;
+            document.getElementById("cloudVaultConfirmGroup").classList.toggle("hidden", mode !== "create");
+            document.getElementById("cloudVaultSecretLabel").textContent = "Vault passphrase";
+            document.getElementById("cloudVaultSecretHint").textContent = mode === "create"
+                ? "Use a unique passphrase with at least 12 non-space characters. It is never sent to Firebase."
+                : "This is separate from your Google password. It is never sent to Firebase.";
+            secret.value = "";
+            confirm.value = "";
+            secret.autocomplete = mode === "create" ? "new-password" : "off";
+            secret.minLength = mode === "create" ? 12 : 0;
+            credentials.classList.remove("hidden");
+            recoveryPanel.classList.add("hidden");
+            recoveryToggle.classList.toggle("hidden", mode !== "unlock");
+            submit.disabled = false;
+            submit.textContent = mode === "create" ? "Create private vault" : "Unlock";
+            if (mode === "create") {
+                title.textContent = "Create your private cloud vault";
+                description.textContent = "Your budget profile will be encrypted in this browser before Firebase receives it. Choose a separate passphrase and keep the one-time recovery key safe. You will need one of them each time you unlock cloud sync in a browser session. The Firebase owner can see ciphertext, not decrypt it from the database alone; a website maintainer could still change future site code.";
+            } else {
+                title.textContent = "Unlock your private cloud profile";
+                description.textContent = "Firebase stores this profile as encrypted data. Enter your vault passphrase, or use your recovery key. Database access alone cannot decrypt it. Because the site maintainer controls the website code, this cannot protect against a malicious future code update.";
+            }
+            cloudVaultDialogPromise = new Promise((resolve) => {
+                cloudVaultDialogResolve = resolve;
+            });
+            modal.classList.remove("hidden");
+            setTimeout(() => secret.focus(), 0);
+            return cloudVaultDialogPromise;
+        }
+
+        function updateCloudVaultRecoveryContinueButton() {
+            document.getElementById("cloudVaultSubmit").disabled =
+                !document.getElementById("cloudVaultRecoverySaved").checked;
+        }
+
+        async function handleCloudVaultSubmit(event) {
+            event.preventDefault();
+            const error = document.getElementById("cloudVaultError");
+            error.classList.add("hidden");
+            if (cloudVaultDialogMode === "create" && pendingVaultRecoveryKey) {
+                if (!document.getElementById("cloudVaultRecoverySaved").checked) return;
+                finishCloudVaultDialog({ created: true });
+                return;
+            }
+
+            const secret = document.getElementById("cloudVaultSecret").value;
+            const submit = document.getElementById("cloudVaultSubmit");
+            submit.disabled = true;
+            try {
+                if (cloudVaultDialogMode === "create") {
+                    const confirm = document.getElementById("cloudVaultConfirm").value;
+                    if (Array.from(secret).filter((character) => !/\s/u.test(character)).length < 12) {
+                        throw new Error("Choose a passphrase with at least 12 non-space characters.");
+                    }
+                    if (secret !== confirm) throw new Error("The passphrases do not match.");
+                    const uid = cloudVaultUidPending;
+                    pendingVaultRecoveryKey = await createCloudVault(secret, uid);
+                    if (!cloudUser || cloudUser.uid !== uid || cloudVaultUidPending !== uid) {
+                        clearCloudVaultKey();
+                        return;
+                    }
+                    document.getElementById("cloudVaultSecret").value = "";
+                    document.getElementById("cloudVaultConfirm").value = "";
+                    document.getElementById("cloudVaultRecoveryKey").textContent = pendingVaultRecoveryKey;
+                    document.getElementById("cloudVaultCredentials").classList.add("hidden");
+                    document.getElementById("cloudVaultRecoveryPanel").classList.remove("hidden");
+                    document.getElementById("cloudVaultSubmit").textContent = "I've saved the recovery key";
+                    document.getElementById("cloudVaultSubmit").disabled = true;
+                    document.getElementById("cloudVaultDescription").textContent =
+                        "Save this recovery key now. The planner does not retain it, and it cannot be shown again after you continue.";
+                    return;
+                }
+
+                const uid = cloudVaultUidPending;
+                const unlockedProfile = await decryptCloudVaultProfile(
+                    cloudVaultEnvelopePending,
+                    uid,
+                    secret,
+                    cloudVaultSecretMode
+                );
+                if (!cloudUser || cloudUser.uid !== uid || cloudVaultUidPending !== uid) {
+                    clearCloudVaultKey();
+                    return;
+                }
+                document.getElementById("cloudVaultSecret").value = "";
+                finishCloudVaultDialog({ profile: unlockedProfile });
+            } catch (error) {
+                console.error("Could not unlock or create the private cloud vault:", error);
+                document.getElementById("cloudVaultError").textContent = error.name === "OperationError"
+                    ? "The vault could not be unlocked. The passphrase or recovery key may be incorrect, or the encrypted profile may be damaged."
+                    : (error.message || "The vault could not be unlocked. Check your details and try again.");
+                error.className = "rounded-lg border border-rose-800 bg-rose-950/50 p-3 text-sm text-rose-200";
+                document.getElementById("cloudVaultError").classList.remove("hidden");
+                submit.disabled = false;
+            }
+        }
+
+        function toggleCloudVaultSecretMode() {
+            cloudVaultSecretMode = cloudVaultSecretMode === "passphrase" ? "recovery" : "passphrase";
+            document.getElementById("cloudVaultSecretLabel").textContent =
+                cloudVaultSecretMode === "recovery" ? "Recovery key" : "Vault passphrase";
+            document.getElementById("cloudVaultSecretHint").textContent =
+                cloudVaultSecretMode === "recovery"
+                    ? "Enter the 43-character recovery key exactly as shown when the vault was created."
+                    : "This is separate from your Google password. It is never sent to Firebase.";
+            document.getElementById("cloudVaultSecret").value = "";
+            document.getElementById("cloudVaultSecret").autocomplete =
+                "off";
+            document.getElementById("cloudVaultRecoveryToggle").textContent =
+                cloudVaultSecretMode === "recovery" ? "Use passphrase" : "Use recovery key";
+            document.getElementById("cloudVaultSecret").focus();
+        }
+
+        async function copyCloudVaultRecoveryKey() {
+            try {
+                await navigator.clipboard.writeText(pendingVaultRecoveryKey);
+                document.getElementById("cloudVaultError").textContent = "Recovery key copied. Store it somewhere private.";
+                document.getElementById("cloudVaultError").className = "rounded-lg border border-emerald-800 bg-emerald-950/50 p-3 text-sm text-emerald-200";
+            } catch (error) {
+                console.error("Could not copy the recovery key:", error);
+                document.getElementById("cloudVaultError").textContent = "Could not copy the recovery key. Select and copy the displayed key manually.";
+                document.getElementById("cloudVaultError").className = "rounded-lg border border-rose-800 bg-rose-950/50 p-3 text-sm text-rose-200";
+            }
+            document.getElementById("cloudVaultError").classList.remove("hidden");
+        }
+
+        function finishCloudVaultDialog(result) {
+            document.getElementById("cloudVaultModal").classList.add("hidden");
+            document.getElementById("cloudVaultRecoveryKey").textContent = "";
+            pendingVaultRecoveryKey = null;
+            cloudVaultUidPending = null;
+            cloudVaultEnvelopePending = null;
+            const resolve = cloudVaultDialogResolve;
+            cloudVaultDialogResolve = null;
+            cloudVaultDialogPromise = null;
+            if (resolve) resolve(result);
+        }
+
+        function clearCloudVaultKey() {
+            cloudVaultKey = null;
+            cloudVaultUid = null;
+            cloudVaultMetadata = null;
+        }
+
+        function cancelCloudVaultDialog() {
+            finishCloudVaultDialog(null);
+            clearCloudVaultKey();
+            if (firebaseAuth) {
+                firebaseAuth.signOut().catch((error) => {
+                    console.error("Could not sign out after vault setup was cancelled:", error);
+                    showCloudAlert(`Could not sign out: ${error.message}`, "error");
+                });
+            }
+        }
+
         async function handleCloudAuthStateChanged(user) {
             const previousUser = cloudUser;
+            if (!user || (previousUser && previousUser.uid !== user.uid)) {
+                if (cloudVaultDialogPromise) finishCloudVaultDialog(null);
+                clearCloudVaultKey();
+            }
             if (cloudProfileRef && cloudProfileListener) {
                 cloudProfileRef.off("value", cloudProfileListener);
             }
@@ -1843,18 +2287,43 @@
             try {
                 const snapshot = await ref.once("value");
                 if (!cloudUser || cloudUser.uid !== user.uid || isDeletingSavedData) return;
+                let cloudProfile = null;
+                let needsEncryption = !snapshot.exists();
                 if (snapshot.exists()) {
-                    const cloudProfile = snapshot.val();
-                    if (!cloudProfile || typeof cloudProfile !== "object" || Array.isArray(cloudProfile)) {
-                        throw new Error("The cloud profile has an invalid format.");
+                    const storedProfile = snapshot.val();
+                    if (typeof storedProfile?.format === "string" &&
+                        storedProfile.format.startsWith("nz-budget-planner-encrypted-profile-") &&
+                        !isEncryptedCloudProfile(storedProfile)) {
+                        throw new Error("This encrypted cloud profile uses an unsupported version.");
                     }
-                    const merged = mergeCloudProfiles(currentProfile, cloudProfile);
-                    if (stableSerialize(merged) !== stableSerialize(cloudProfile)) await writeCloudProfile(ref, merged);
-                    applyCloudProfile(merged, user.uid);
-                } else {
-                    await writeCloudProfile(ref, currentProfile);
-                    applyCloudProfile(currentProfile, user.uid);
+                    if (isEncryptedCloudProfile(storedProfile)) {
+                        if (cloudVaultKey && cloudVaultUid === user.uid) {
+                            cloudProfile = await decryptCloudProfilePayload(storedProfile, user.uid, cloudVaultKey);
+                        } else {
+                            const unlocked = await openCloudVaultDialog("unlock", storedProfile, user.uid);
+                            if (!unlocked) return;
+                            cloudProfile = unlocked.profile;
+                        }
+                    } else {
+                        if (!storedProfile || typeof storedProfile !== "object" || Array.isArray(storedProfile)) {
+                            throw new Error("The cloud profile has an invalid format.");
+                        }
+                        cloudProfile = storedProfile;
+                        needsEncryption = true;
+                    }
                 }
+
+                if (!cloudVaultKey || cloudVaultUid !== user.uid) {
+                    const created = await openCloudVaultDialog("create", null, user.uid);
+                    if (!created) return;
+                    needsEncryption = true;
+                }
+                if (!cloudUser || cloudUser.uid !== user.uid || isDeletingSavedData) return;
+                const merged = cloudProfile ? mergeCloudProfiles(currentProfile, cloudProfile) : currentProfile;
+                if (needsEncryption || stableSerialize(merged) !== stableSerialize(cloudProfile)) {
+                    await writeCloudProfile(ref, merged, user.uid);
+                }
+                applyCloudProfile(merged, user.uid);
 
                 if (!cloudUser || cloudUser.uid !== user.uid) return;
                 if (transferAnonymousProfile) localStorage.removeItem(PROFILE_STORAGE_KEY);
@@ -1863,16 +2332,19 @@
                         scheduleCloudProfileSave();
                         return;
                     }
-                    const remoteProfile = updatedSnapshot.val();
-                    if (!remoteProfile || typeof remoteProfile !== "object" || Array.isArray(remoteProfile)) {
-                        showCloudAlert("The cloud profile has an invalid format and was not loaded.", "error");
-                        return;
-                    }
-                    const mergedProfile = mergeCloudProfiles(currentProfile, remoteProfile);
-                    const mergedJson = stableSerialize(mergedProfile);
-                    if (mergedJson !== stableSerialize(currentProfile)) applyCloudProfile(mergedProfile, user.uid);
-                    if (mergedJson !== stableSerialize(remoteProfile)) scheduleCloudProfileSave();
-                    else document.getElementById("cloudAuthStatus").textContent = `Synced: ${user.email || "Google account"}`;
+                    decryptCloudProfilePayload(updatedSnapshot.val(), user.uid, cloudVaultKey)
+                        .then((remoteProfile) => {
+                            if (!cloudUser || cloudUser.uid !== user.uid || !cloudVaultKey || cloudVaultUid !== user.uid) return;
+                            const mergedProfile = mergeCloudProfiles(currentProfile, remoteProfile);
+                            const mergedJson = stableSerialize(mergedProfile);
+                            if (mergedJson !== stableSerialize(currentProfile)) applyCloudProfile(mergedProfile, user.uid);
+                            if (mergedJson !== stableSerialize(remoteProfile)) scheduleCloudProfileSave();
+                            else document.getElementById("cloudAuthStatus").textContent = `Synced: ${user.email || "Google account"}`;
+                        })
+                        .catch((error) => {
+                            console.error("Could not decrypt the cloud profile update:", error);
+                            showCloudAlert(`Could not read the encrypted cloud profile: ${error.message}`, "error");
+                        });
                 };
                 ref.on("value", cloudProfileListener, (error) => {
                     console.error("Cloud profile listener failed:", error);
@@ -1890,18 +2362,24 @@
 
         async function saveCloudProfileNow() {
             if (!cloudUser || !firebaseDatabase || isDeletingSavedData) return;
+            if (!cloudVaultKey || cloudVaultUid !== cloudUser.uid) {
+                throw new Error("Unlock this account's private cloud profile before syncing.");
+            }
             if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
             cloudSaveTimer = null;
             const profileRef = firebaseDatabase.ref(`users/${cloudUser.uid}/profile`);
-            await writeCloudProfile(profileRef, currentProfile);
+            await writeCloudProfile(profileRef, currentProfile, cloudUser.uid);
             if (!isDeletingSavedData && cloudUser) {
                 document.getElementById("cloudAuthStatus").textContent = `Synced: ${cloudUser.email || "Google account"}`;
             }
         }
 
-        async function writeCloudProfile(profileRef, profile) {
+        async function writeCloudProfile(profileRef, profile, uid) {
             if (isDeletingSavedData) return;
-            const write = profileRef.set(JSON.parse(JSON.stringify(profile)));
+            const write = (async () => {
+                const encryptedProfile = await encryptCloudProfile(profile, uid);
+                await profileRef.set(encryptedProfile);
+            })();
             pendingCloudWrites.add(write);
             try {
                 await write;
@@ -1912,6 +2390,10 @@
 
         function scheduleCloudProfileSave() {
             if (!cloudUser || !firebaseDatabase || isApplyingCloudProfile || isDeletingSavedData) return;
+            if (!cloudVaultKey || cloudVaultUid !== cloudUser.uid) {
+                document.getElementById("cloudAuthStatus").textContent = "Unlock private cloud profile to sync";
+                return;
+            }
             if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
             document.getElementById("cloudAuthStatus").textContent = "Saving to your Google account…";
             cloudSaveTimer = setTimeout(() => {

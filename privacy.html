@@ -61,16 +61,21 @@
                     <strong class="text-slate-100">On your device:</strong>
                     The planner saves your profile in this browser's local
                     storage, even if you do not sign in. It remains until you
-                    clear this site's browser data or remove it yourself.
+                    clear this site's browser data or remove it yourself. This
+                    browser copy is not encrypted by the planner; anyone with
+                    access to your browser profile, device, or a browser
+                    extension with storage access may be able to read it.
                 </li>
                 <li>
                     <strong class="text-slate-100">Firebase cloud sync (optional):</strong>
-                    If you sign in with Google, the planner saves your profile
-                    in Firebase Realtime Database under your Firebase account
-                    identifier so it can sync between your devices. The
-                    database rules are intended to restrict each profile to
-                    its signed-in account. The Firebase project owner can
-                    administer the database.
+                    After you create or unlock your private vault, the planner
+                    encrypts your profile in your browser before sending it to
+                    Firebase Realtime Database. It uses AES-GCM with a random
+                    encryption key; that key is protected by your passphrase
+                    and a separate, randomly generated recovery key. Your
+                    passphrase and recovery key are not sent to or stored in
+                    Firebase. Firebase database rules also restrict normal
+                    account access to that account's profile.
                 </li>
                 <li>
                     Signing out does not delete your cloud profile. It removes
@@ -79,6 +84,35 @@
                     for your next sign-in.
                 </li>
             </ul>
+            <p class="leading-7 text-slate-300">
+                The Firebase project owner can administer the database and
+                can see encrypted profile records and their technical
+                metadata, but database access alone does not provide the
+                passphrase or recovery key needed to decrypt a migrated
+                profile. Vault encryption does not hide Firebase
+                Authentication details such as account UID or email from the
+                project owner. Existing profiles created before vault encryption
+                remain readable in Firebase until that account next signs in
+                and completes vault setup; users who do not migrate should
+                delete their cloud profile if they do not want it retained in
+                its earlier form. Replacing the live record does not erase
+                any separate database backups or exports that may contain the
+                earlier plaintext profile; the project owner must manage
+                those copies separately. This vault applies to profiles at
+                <code class="rounded bg-slate-800 px-1.5 py-0.5 text-slate-200">users/{uid}/profile</code>;
+                it does not migrate any older username-keyed records that
+                might remain from a previous version of the planner.
+            </p>
+            <p class="leading-7 text-slate-300">
+                Encryption does not make the browser copy encrypted, protect
+                against someone who controls your device, or hide information
+                while it is unlocked in the page. The site maintainer can
+                publish new website code, so a browser app cannot guarantee
+                protection against a malicious future code update that
+                captures information entered into the page. Use a unique
+                passphrase, keep the recovery key private, and review updates
+                from a maintainer you trust.
+            </p>
         </section>
 
         <section class="space-y-3">
@@ -89,7 +123,9 @@
                 your Firebase user identifier and, when provided, your Google
                 account email for sign-in status. The planner uses these to
                 associate your saved profile with your account; it does not
-                receive your Google password.
+                receive your Google password. Your vault passphrase is
+                separate from your Google password and is used only in the
+                browser to unlock the encrypted cloud profile.
             </p>
         </section>
 
@@ -105,7 +141,9 @@
                 all-day events. It saves only matching timed shift titles,
                 dates, calculated durations and event identifiers to your
                 local profile and, when signed in, your Firebase profile.
-                Other event details are not saved by the planner. The selected
+                Other event details are not saved by the planner. Firebase
+                receives the imported shift details only as part of your
+                encrypted cloud profile after vault setup. The selected
                 calendar identifier is saved with your profile. The planner's
                 shared OAuth client ID is public app configuration and is not
                 a user-specific credential.
@@ -183,8 +221,23 @@
         <section class="space-y-3">
             <h2 class="text-xl font-semibold text-white">Security and changes</h2>
             <p class="leading-7 text-slate-300">
-                The planner uses account-scoped Firebase database rules for
-                cloud profiles, but no internet service can guarantee perfect
+                The vault passphrase must contain at least 12 non-space
+                characters. The
+                planner derives a key-wrapping key with PBKDF2
+                (SHA-256, 600,000 iterations) and a random salt, and encrypts
+                profile data with AES-GCM and a fresh random initialization
+                vector. The recovery key contains 256 bits of random data.
+                The recovery key is displayed once during setup and is not
+                retained by the planner. Neither secret can be reset by the
+                site owner; losing both means the encrypted cloud profile
+                cannot be recovered. Google account recovery does not recover
+                the vault. The unlocked encryption key is held only in page
+                memory; you must unlock the cloud profile again after a reload
+                or in a new browser session.
+            </p>
+            <p class="leading-7 text-slate-300">
+                Encryption requires a secure HTTPS origin and a browser with
+                Web Crypto support. No internet service can guarantee perfect
                 security. Use a device and browser you trust, sign out on
                 shared devices, and avoid entering information you do not want
                 stored online. This policy may be updated as the planner

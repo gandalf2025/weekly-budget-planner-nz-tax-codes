@@ -4,7 +4,8 @@
       "$uid": {
         "profile": {
           ".read": "auth != null && auth.uid === $uid",
-          ".write": "auth != null && auth.uid === $uid"
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['format', 'version', 'kdf', 'wrappedKey', 'recoveryWrap', 'profile']) && newData.numChildren() === 6 && newData.child('format').val() === 'nz-budget-planner-encrypted-profile-v1' && newData.child('version').val() === 1 && newData.child('kdf/name').val() === 'PBKDF2' && newData.child('kdf/hash').val() === 'SHA-256' && newData.child('kdf/iterations').val() === 600000 && newData.child('kdf/salt').isString() && newData.child('wrappedKey').hasChildren(['iv', 'ciphertext']) && newData.child('wrappedKey').numChildren() === 2 && newData.child('wrappedKey/iv').isString() && newData.child('wrappedKey/ciphertext').isString() && newData.child('recoveryWrap').hasChildren(['iv', 'ciphertext']) && newData.child('recoveryWrap').numChildren() === 2 && newData.child('recoveryWrap/iv').isString() && newData.child('recoveryWrap/ciphertext').isString() && newData.child('profile').hasChildren(['iv', 'ciphertext']) && newData.child('profile').numChildren() === 2 && newData.child('profile/iv').isString() && newData.child('profile/ciphertext').isString()"
         }
       }
     }
