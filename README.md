@@ -3,8 +3,12 @@
 A browser-based weekly pay and budget planner. GitHub Pages serves the app from
 [`index.html`](./index.html).
 
-The published page is public. Do not enter sensitive personal or financial
-information until the app's data-storage access rules have been reviewed.
+The published page is public. Avoid entering highly sensitive personal or
+financial information.
+
+The calculator now saves its profile in the current browser on the current
+device. It does not sync profiles between people or devices. Anyone with access
+to that browser profile may be able to see its locally saved data.
 
 ## Lock down Firebase data
 
@@ -20,9 +24,15 @@ reads and writes. To apply them:
 4. Click **Publish**.
 
 This does not delete existing data, but it blocks everyone—including you—from
-reading or writing it. The app's cloud sync will stop working until
-authentication and user-specific rules are implemented. Rules in this repo do
-not take effect in Firebase until you publish them in the console.
+reading or writing it. Rules in this repo do not take effect in Firebase until
+you publish them in the console.
+
+## Search indexing
+
+The site includes a sitemap at [`sitemap.xml`](./sitemap.xml). To request
+indexing, verify the custom domain in Google Search Console and submit that
+sitemap. Search ranking and timing are controlled by Google and cannot be
+guaranteed.
 
 ## Publish with GitHub Pages
 
@@ -34,6 +44,6 @@ The site is published from the `webpage` branch and the repository root:
 4. Under **Build and deployment**, choose **Deploy from a branch**.
 5. Select the `webpage` branch and `/(root)`, then click **Save**.
 6. Wait a minute, then open
-   <https://gandalf2025.github.io/weekly-budget-planner-nz-tax-codes/>.
+   <https://nzbudgetplanner.com/>.
 
 After the first setup, pushing changes to `webpage` updates the site.
