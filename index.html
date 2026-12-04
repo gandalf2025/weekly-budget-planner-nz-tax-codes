@@ -67,6 +67,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Identity Services for optional live Google Calendar shift sync -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
     <style>
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
@@ -121,7 +124,11 @@
                     </div>
                 </div>
 
-                <div class="flex items-center space-x-2">
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                    <span id="cloudAuthStatus" class="text-[11px] text-slate-400" aria-live="polite">Cloud sync not configured</span>
+                    <button id="cloudAuthButton" onclick="toggleCloudAuth()" disabled class="bg-blue-600/25 hover:bg-blue-600/40 border border-blue-500/40 text-blue-200 text-xs px-3 py-1.5 rounded-lg font-medium transition-colors disabled:opacity-50">
+                        Sign in with Google
+                    </button>
                     <button onclick="saveUserProfile()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center space-x-1">
                         <i class="fa-solid fa-floppy-disk"></i>
                         <span>Save on this device</span>
@@ -136,7 +143,7 @@
 
         <section class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3" aria-label="About this calculator">
             <p class="text-sm text-slate-300">Estimate your New Zealand weekly take-home pay, then plan housing, groceries, debt, savings and upcoming expenses.</p>
-            <p class="text-xs text-slate-400 mt-1">Tax figures are estimates, not financial or tax advice. Your profile is saved only in this browser on this device.</p>
+            <p class="text-xs text-slate-400 mt-1">Tax figures are estimates, not financial or tax advice. Budgets save locally and sync to your private account after Google sign-in when Firebase is configured.</p>
         </section>
 
         <!-- Status Alert Banner -->
@@ -164,9 +171,10 @@
                     </div>
 
                     <div>
-                        <label for="hoursInput" class="block text-xs text-slate-400 mb-1.5">Hours worked this week</label>
+                        <label for="hoursInput" class="block text-xs text-slate-400 mb-1.5">Hours for selected week</label>
                         <input type="number" id="hoursInput" value="28" min="0" max="100" step="0.5"
                             class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-lg font-bold text-white focus:outline-none focus:border-blue-500">
+                        <p class="mt-1 text-[11px] text-slate-500">Editable manual hours for any week; syncing shifts recalculates the total.</p>
                     </div>
 
                     <div class="grid grid-cols-5 gap-1.5">
@@ -177,23 +185,32 @@
                         <button onclick="setHours(40)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg text-xs font-medium">40h</button>
                     </div>
 
-                    <!-- Google Calendar Last-Week Shift Sync -->
+                    <!-- Google Calendar shift sync for the selected week -->
                     <div id="gcalShiftPanel" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center space-x-1.5 text-xs font-semibold text-blue-300">
                                 <i class="fa-brands fa-google"></i>
-                                <span>Last Week's Shifts (Google Calendar)</span>
+                                <span>Shifts for Selected Week</span>
                             </div>
-                            <button onclick="syncLastWeekShiftsFromGoogle()" id="gcalSyncBtn" class="bg-blue-600/25 hover:bg-blue-600/40 border border-blue-500/40 text-blue-200 text-[11px] px-2.5 py-1 rounded-lg font-medium transition-colors flex items-center space-x-1">
+                            <button onclick="syncSelectedWeekFromGoogle()" id="gcalSyncBtn" class="bg-blue-600/25 hover:bg-blue-600/40 border border-blue-500/40 text-blue-200 text-[11px] px-2.5 py-1 rounded-lg font-medium transition-colors flex items-center space-x-1">
                                 <i class="fa-solid fa-rotate"></i>
                                 <span>Sync Shifts</span>
                             </button>
                         </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" onclick="changeSelectedWeek(-1)" aria-label="Previous week" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-slate-200">
+                                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            </button>
+                            <span id="selectedWeekLabel" class="text-xs font-semibold text-slate-100 text-center" aria-live="polite"></span>
+                            <button type="button" onclick="changeSelectedWeek(1)" aria-label="Next week" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-slate-200">
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
                         <p id="gcalShiftStatus" class="text-[11px] text-slate-400">
-                            Breaks auto-deducted: 0.5h unpaid if shift &gt; 4h, 1.0h (two 0.5h) unpaid if shift &gt; 9h.
+                            Calendar events are treated as shifts only when the title contains "shift". Breaks are deducted automatically.
                         </p>
-                        <div id="lastWeekShiftsList" class="space-y-1 text-[11px] text-slate-300 max-h-32 overflow-y-auto">
-                            <!-- Populated with last week's shifts & break deductions -->
+                        <div id="selectedWeekShiftsList" class="space-y-1 text-[11px] text-slate-300 max-h-32 overflow-y-auto">
+                            <!-- Populated with the selected week's shifts and break deductions -->
                         </div>
                         <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px]">
                             <button onclick="toggleGcalConfigModal()" class="text-slate-400 hover:text-blue-400 underline">
@@ -288,6 +305,10 @@
                         <p class="text-xs text-slate-400">Essentials & Calendar Goals locked first → Debt (15% Net Default) → Flexible Funds</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
+                        <button onclick="downloadBudgetChart()" class="bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 text-xs px-3 py-1.5 rounded-lg transition-all font-medium flex items-center space-x-1">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Download budget chart</span>
+                        </button>
                         <button onclick="applyAutoPrioritization()" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-xs px-3 py-1.5 rounded-lg transition-all font-medium flex items-center space-x-1">
                             <i class="fa-solid fa-layer-group"></i>
                             <span>Auto-Prioritize</span>
@@ -618,7 +639,7 @@
                 <span>Google Calendar Shift Sync Setup</span>
             </h3>
             <p class="text-xs text-slate-400 mb-4">
-                Enter your Google Cloud OAuth Client ID and calendar ID to import last week's shifts into this device's profile.
+                Enter your Google Cloud OAuth Client ID and calendar ID to import shifts for the selected week into this device's profile.
             </p>
             <form onsubmit="handleGcalConfigSubmit(event)" class="space-y-3 text-xs">
                 <div>
@@ -637,7 +658,7 @@
         </div>
     </div>
 
-    <!-- Modal: Add Shift to Last Week's Log -->
+    <!-- Modal: Add Shift to a Week's Log -->
     <div id="addShiftModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
             <button onclick="toggleAddShiftModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">
@@ -696,12 +717,25 @@
                 clientId: "",
                 calendarId: "primary",
                 lastSyncedAt: null,
-                lastWeekShifts: []
+                weekShifts: {},
+                weekUpdatedAt: {},
+                weekSyncTimes: {}
             },
+            weeklyBudgets: {},
             calendarExpenses: [],
             sliders: { rent: 220, food: 50, debt: 72.59, fun: 0, save: 0, other: 0 }
         };
         const PROFILE_STORAGE_KEY = "nz-budget-planner-profile-v1";
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBy_5_1dRmhN7C6cqN93UagglYR2LelLUY",
+            authDomain: "user-ids-for-budget-planner.firebaseapp.com",
+            databaseURL: "https://user-ids-for-budget-planner-default-rtdb.firebaseio.com",
+            projectId: "user-ids-for-budget-planner",
+            storageBucket: "user-ids-for-budget-planner.firebasestorage.app",
+            messagingSenderId: "314538187565",
+            appId: "1:314538187565:web:b43f5ffcef0571b095d1a4",
+            measurementId: "G-LNWEZL8S32"
+        };
         const TAX_BRACKETS = [
             { threshold: 15600, rate: 0.105 },
             { threshold: 53500, rate: 0.175 },
@@ -716,6 +750,15 @@
             sliders: { ...DEFAULT_PROFILE.sliders },
             calendarExpenses: []
         };
+        let selectedWeekStart = null;
+        let firebaseAuth = null;
+        let firebaseDatabase = null;
+        let cloudUser = null;
+        let cloudProfileRef = null;
+        let cloudProfileListener = null;
+        let cloudSaveTimer = null;
+        let isApplyingCloudProfile = false;
+        let clearCloudProfileCacheOnSignOut = false;
 
         function calculateAnnualIncomeTax(annualIncome) {
             let remainingIncome = Math.max(0, Number(annualIncome) || 0);
@@ -819,7 +862,7 @@
             return weeklyTotal;
         }
 
-        // --- SHIFT BREAK RULES & GOOGLE CALENDAR LAST-WEEK SYNC ---
+        // --- SHIFT BREAK RULES & GOOGLE CALENDAR WEEKLY SYNC ---
         function calculateShiftPaidHours(rawHours, breakRules = currentProfile.breakRules) {
             const safeRaw = Math.max(0, Number(rawHours) || 0);
             if (safeRaw <= 0) {
@@ -849,41 +892,83 @@
             };
         }
 
-        function getLastWeekDateRange() {
-            // Monday-to-Sunday window for the previous calendar week
-            const now = new Date();
-            const dayOfWeek = now.getDay(); // 0 = Sun, 1 = Mon...
-            const diffToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+        function getMondayOfWeek(date) {
+            const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+            const daysSinceMonday = (monday.getDay() + 6) % 7;
+            monday.setDate(monday.getDate() - daysSinceMonday);
+            monday.setHours(0, 0, 0, 0);
+            return monday;
+        }
 
-            const thisMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday);
-            const lastMonday = new Date(thisMonday);
-            lastMonday.setDate(thisMonday.getDate() - 7);
-            lastMonday.setHours(0, 0, 0, 0);
+        function getLocalDateKey(date) {
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+        }
 
-            const lastSundayEnd = new Date(thisMonday);
-            lastSundayEnd.setMilliseconds(-1);
+        function getWeekKey(date = selectedWeekStart) {
+            return getLocalDateKey(getMondayOfWeek(date));
+        }
+
+        function getSelectedWeekDateRange() {
+            const start = new Date(selectedWeekStart);
+            const end = new Date(start);
+            end.setDate(end.getDate() + 7);
+            const lastDay = new Date(end);
+            lastDay.setDate(lastDay.getDate() - 1);
 
             return {
-                startIso: lastMonday.toISOString(),
-                endIso: lastSundayEnd.toISOString(),
-                label: `${lastMonday.toLocaleDateString('en-NZ', { month: 'short', day: 'numeric' })} – ${lastSundayEnd.toLocaleDateString('en-NZ', { month: 'short', day: 'numeric' })}`
+                startIso: start.toISOString(),
+                endIso: end.toISOString(),
+                label: `${start.toLocaleDateString('en-NZ', { month: 'short', day: 'numeric', year: 'numeric' })} – ${lastDay.toLocaleDateString('en-NZ', { month: 'short', day: 'numeric', year: 'numeric' })}`
             };
         }
 
-        function renderLastWeekShifts() {
-            const listEl = document.getElementById('lastWeekShiftsList');
+        function getSelectedWeekShifts() {
+            const weeks = currentProfile.googleCalendar?.weekShifts || {};
+            return Array.isArray(weeks[getWeekKey()]) ? weeks[getWeekKey()] : [];
+        }
+
+        function setSelectedWeekHoursMode(mode) {
+            if (!currentProfile.weeklyBudgets || typeof currentProfile.weeklyBudgets !== "object") {
+                currentProfile.weeklyBudgets = {};
+            }
+            const key = getWeekKey();
+            currentProfile.weeklyBudgets[key] = {
+                ...(currentProfile.weeklyBudgets[key] || {}),
+                hoursMode: mode
+            };
+        }
+
+        function markSelectedWeekShiftsUpdated() {
+            if (!currentProfile.googleCalendar) {
+                currentProfile.googleCalendar = { ...DEFAULT_PROFILE.googleCalendar };
+            }
+            if (!currentProfile.googleCalendar.weekUpdatedAt) currentProfile.googleCalendar.weekUpdatedAt = {};
+            currentProfile.googleCalendar.weekUpdatedAt[getWeekKey()] = new Date().toISOString();
+        }
+
+        function renderSelectedWeekShifts() {
+            const listEl = document.getElementById('selectedWeekShiftsList');
             const statusEl = document.getElementById('gcalShiftStatus');
             const panelEl = document.getElementById('gcalShiftPanel');
             if (!listEl || !statusEl || !panelEl) return;
 
             panelEl.classList.remove("hidden");
 
-            const shifts = currentProfile.googleCalendar?.lastWeekShifts || [];
-            const range = getLastWeekDateRange();
+            const shifts = getSelectedWeekShifts();
+            const range = getSelectedWeekDateRange();
+            const weekLabel = document.getElementById('selectedWeekLabel');
+            if (weekLabel) weekLabel.textContent = range.label;
 
             if (!shifts.length) {
-                statusEl.innerText = `Last week (${range.label}): No synced shifts yet. Click Sync Shifts or + Add Shift.`;
-                listEl.innerHTML = `<div class="text-slate-500 italic">Manual hours: ${currentProfile.hours}h (breaks auto-apply when shifts are synced).</div>`;
+                const syncedAt = currentProfile.googleCalendar?.weekSyncTimes?.[getWeekKey()];
+                statusEl.innerText = syncedAt
+                    ? `No timed events with "shift" in the title for ${range.label}.`
+                    : `No shifts saved for ${range.label}. Sync Google Calendar or add a shift manually.`;
+                listEl.replaceChildren();
+                const manualHours = document.createElement('div');
+                manualHours.className = "text-slate-500 italic";
+                manualHours.textContent = `Planned hours: ${currentProfile.hours}h`;
+                listEl.appendChild(manualHours);
                 return;
             }
 
@@ -919,26 +1004,31 @@
                 removeButton.title = "Remove shift";
                 removeButton.setAttribute("aria-label", "Remove shift");
                 removeButton.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
-                removeButton.addEventListener("click", () => removeLastWeekShift(idx));
+                removeButton.addEventListener("click", () => removeSelectedWeekShift(idx));
                 actions.append(paidHours, removeButton);
                 row.append(details, actions);
                 listEl.appendChild(row);
             });
 
-            const syncedText = currentProfile.googleCalendar?.lastSyncedAt
-                ? `Synced ${new Date(currentProfile.googleCalendar.lastSyncedAt).toLocaleDateString('en-NZ', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`
-                : `Window: ${range.label}`;
-            statusEl.innerText = `${syncedText} • ${totalRaw.toFixed(1)}h raw → ${totalPaid.toFixed(2)}h paid after breaks.`;
+            const syncedAt = currentProfile.googleCalendar?.weekSyncTimes?.[getWeekKey()];
+            const syncedText = syncedAt
+                ? `Synced ${new Date(syncedAt).toLocaleDateString('en-NZ', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`
+                : `Week: ${range.label}`;
+            const hoursMode = currentProfile.weeklyBudgets?.[getWeekKey()]?.hoursMode;
+            const hoursLabel = hoursMode === "manual" ? "Manual hours override" : "Shift-derived hours";
+            statusEl.innerText = `${syncedText} • ${shifts.length} shift(s) • ${totalRaw.toFixed(1)}h raw → ${totalPaid.toFixed(2)}h paid • ${hoursLabel}.`;
         }
 
-        function removeLastWeekShift(index) {
-            const shifts = currentProfile.googleCalendar?.lastWeekShifts || [];
+        function removeSelectedWeekShift(index) {
+            const shifts = getSelectedWeekShifts();
             shifts.splice(index, 1);
             recalculateHoursFromShifts();
         }
 
         function recalculateHoursFromShifts() {
-            const shifts = currentProfile.googleCalendar?.lastWeekShifts || [];
+            const shifts = getSelectedWeekShifts();
+            markSelectedWeekShiftsUpdated();
+            setSelectedWeekHoursMode("shifts");
             const totalPaid = shifts.reduce((sum, s) => {
                 return sum + calculateShiftPaidHours(s.rawHours, currentProfile.breakRules).paidHours;
             }, 0);
@@ -950,13 +1040,54 @@
             saveUserProfile(true);
         }
 
-        function syncLastWeekShiftsFromGoogle() {
+        function saveSelectedWeekBudget(markChanged = true) {
+            if (!selectedWeekStart) return;
+            const hoursInput = document.getElementById('hoursInput');
+            if (!hoursInput) return;
+            const weekKey = getWeekKey();
+            const previousBudget = currentProfile.weeklyBudgets?.[weekKey] || {};
+            const sliderValues = {};
+            ['Rent', 'Food', 'Debt', 'Fun', 'Save', 'Other'].forEach((key) => {
+                sliderValues[key.toLowerCase()] = parseFloat(document.getElementById(`slider${key}`).value) || 0;
+            });
+            if (!currentProfile.weeklyBudgets || typeof currentProfile.weeklyBudgets !== "object") {
+                currentProfile.weeklyBudgets = {};
+            }
+            currentProfile.weeklyBudgets[weekKey] = {
+                hours: parseFloat(hoursInput.value) || 0,
+                sliders: sliderValues,
+                hoursMode: previousBudget.hoursMode || "manual",
+                updatedAt: markChanged ? new Date().toISOString() : previousBudget.updatedAt
+            };
+        }
+
+        function changeSelectedWeek(weekOffset) {
+            saveSelectedWeekBudget(false);
+            selectedWeekStart.setDate(selectedWeekStart.getDate() + (weekOffset * 7));
+            const budget = currentProfile.weeklyBudgets?.[getWeekKey()];
+            const shifts = getSelectedWeekShifts();
+            const shiftHours = shifts.reduce((total, shift) => total + calculateShiftPaidHours(shift.rawHours, currentProfile.breakRules).paidHours, 0);
+            const hours = budget?.hoursMode === "shifts"
+                ? shiftHours
+                : (budget?.hours ?? (shifts.length ? shiftHours : DEFAULT_PROFILE.hours));
+
+            document.getElementById('hoursInput').value = hours;
+            currentProfile.hours = hours;
+            const sliders = budget?.sliders || DEFAULT_PROFILE.sliders;
+            Object.entries(sliders).forEach(([key, value]) => {
+                const slider = document.getElementById(`slider${key.charAt(0).toUpperCase()}${key.slice(1)}`);
+                if (slider) slider.value = value;
+            });
+            updateCalculations(false);
+        }
+
+        function syncSelectedWeekFromGoogle() {
             const clientId = (currentProfile.googleCalendar?.clientId || "").trim();
             const calendarId = encodeURIComponent((currentProfile.googleCalendar?.calendarId || "primary").trim() || "primary");
 
             if (!clientId || typeof google === "undefined" || !google.accounts?.oauth2) {
                 showCloudAlert("Add your Google OAuth Client ID in Calendar Settings, or use '+ Add Shift' to enter shifts manually.", "warning");
-                renderLastWeekShifts();
+                renderSelectedWeekShifts();
                 return;
             }
 
@@ -970,8 +1101,8 @@
                     }
 
                     try {
-                        const range = getLastWeekDateRange();
-                        const url = `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events?singleEvents=true&orderBy=startTime&timeMin=${encodeURIComponent(range.startIso)}&timeMax=${encodeURIComponent(range.endIso)}`;
+                        const range = getSelectedWeekDateRange();
+                        const url = `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events?singleEvents=true&orderBy=startTime&maxResults=2500&timeMin=${encodeURIComponent(range.startIso)}&timeMax=${encodeURIComponent(range.endIso)}`;
                         const res = await fetch(url, {
                             headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
                         });
@@ -981,7 +1112,8 @@
                         const json = await res.json();
                         const events = Array.isArray(json.items) ? json.items : [];
 
-                        const parsedShifts = events
+                        const titledShifts = events.filter((ev) => ev && /shift/i.test(ev.summary || ""));
+                        const parsedShifts = titledShifts
                             .filter(ev => ev.start?.dateTime && ev.end?.dateTime)
                             .map(ev => {
                                 const startMs = new Date(ev.start.dateTime).getTime();
@@ -990,19 +1122,28 @@
                                 return {
                                     id: ev.id || ("gcal_" + Math.random().toString(36).slice(2)),
                                     title: ev.summary || "Work Shift",
-                                    date: ev.start.dateTime.split("T")[0],
+                                    date: getLocalDateKey(new Date(startMs)),
                                     rawHours: Math.round(rawHours * 100) / 100
                                 };
-                            });
+                            })
+                            .filter((shift) => shift.rawHours > 0);
 
                         currentProfile.googleCalendar = {
                             ...(currentProfile.googleCalendar || {}),
                             lastSyncedAt: new Date().toISOString(),
-                            lastWeekShifts: parsedShifts
+                            weekShifts: {
+                                ...(currentProfile.googleCalendar?.weekShifts || {}),
+                                [getWeekKey()]: parsedShifts
+                            },
+                            weekSyncTimes: {
+                                ...(currentProfile.googleCalendar?.weekSyncTimes || {}),
+                                [getWeekKey()]: new Date().toISOString()
+                            }
                         };
 
                         recalculateHoursFromShifts();
-                        showCloudAlert(`Synced ${parsedShifts.length} shift(s) from Google Calendar for last week!`, "success");
+                        const skippedCount = events.length - parsedShifts.length;
+                        showCloudAlert(`Synced ${parsedShifts.length} shift(s) for ${range.label}. Ignored ${skippedCount} event(s) without a valid timed shift title.`, "success");
                     } catch (err) {
                         showCloudAlert("Failed to fetch Google Calendar shifts: " + err.message, "error");
                     }
@@ -1030,14 +1171,13 @@
             };
             toggleGcalConfigModal();
             saveUserProfile();
-            renderLastWeekShifts();
+            renderSelectedWeekShifts();
         }
 
         function toggleAddShiftModal() {
             const modal = document.getElementById('addShiftModal');
-            if (modal.classList.contains('hidden') && !document.getElementById('shiftDateInput').value) {
-                const range = getLastWeekDateRange();
-                document.getElementById('shiftDateInput').value = range.startIso.split("T")[0];
+            if (modal.classList.contains('hidden')) {
+                document.getElementById('shiftDateInput').value = getWeekKey();
             }
             modal.classList.toggle('hidden');
         }
@@ -1059,14 +1199,23 @@
                 return;
             }
 
+            const shiftDate = new Date(`${date}T00:00:00`);
+            if (!Number.isFinite(shiftDate.getTime())) {
+                showCloudAlert("Enter a valid shift date.", "error");
+                return;
+            }
             if (!currentProfile.googleCalendar) {
-                currentProfile.googleCalendar = { clientId: "", calendarId: "primary", lastSyncedAt: null, lastWeekShifts: [] };
+                currentProfile.googleCalendar = { clientId: "", calendarId: "primary", lastSyncedAt: null, weekShifts: {}, weekSyncTimes: {} };
             }
-            if (!Array.isArray(currentProfile.googleCalendar.lastWeekShifts)) {
-                currentProfile.googleCalendar.lastWeekShifts = [];
+            if (!currentProfile.googleCalendar.weekShifts || typeof currentProfile.googleCalendar.weekShifts !== "object") {
+                currentProfile.googleCalendar.weekShifts = {};
             }
-
-            currentProfile.googleCalendar.lastWeekShifts.push({
+            selectedWeekStart = getMondayOfWeek(shiftDate);
+            const weekKey = getWeekKey();
+            if (!Array.isArray(currentProfile.googleCalendar.weekShifts[weekKey])) {
+                currentProfile.googleCalendar.weekShifts[weekKey] = [];
+            }
+            currentProfile.googleCalendar.weekShifts[weekKey].push({
                 id: "shift_" + Date.now(),
                 title,
                 date,
@@ -1167,8 +1316,8 @@
             showCloudAlert("Auto-prioritization applied: Rent + Food + Calendar Goals → 15% Debt → Flexible Funds", "success");
         }
 
-        function updateCalculations() {
-            renderLastWeekShifts();
+        function updateCalculations(saveChanges = true) {
+            renderSelectedWeekShifts();
             const hours = parseFloat(document.getElementById('hoursInput').value) || 0;
             currentProfile.hours = hours;
 
@@ -1202,6 +1351,7 @@
             const unallocated = netPay - totalAllocated;
 
             currentProfile.sliders = { rent, food, debt, fun, save, other };
+            saveSelectedWeekBudget(saveChanges);
 
             document.getElementById('netPayDisplay').innerText = `$${netPay.toFixed(2)}`;
             document.getElementById('grossPayDisplay').innerText = `$${grossPay.toFixed(2)}`;
@@ -1268,17 +1418,34 @@
             document.getElementById('summaryTaxCode').innerText = currentProfile.taxCode;
             document.getElementById('summaryKS').innerText = `${(currentProfile.kiwiSaverRate * 100).toFixed(0)}%`;
             document.getElementById('rateBadge').innerText = `$${currentProfile.hourlyRate.toFixed(2)} / hr`;
+            if (saveChanges) saveUserProfile(true);
         }
 
-        function loadLocalProfile() {
+        function loadLocalProfile(storageKey = PROFILE_STORAGE_KEY) {
             try {
-                const storedProfile = localStorage.getItem(PROFILE_STORAGE_KEY);
+                const storedProfile = localStorage.getItem(storageKey);
                 if (!storedProfile) return;
 
                 const saved = JSON.parse(storedProfile);
                 if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
                     throw new Error("Saved profile has an invalid format.");
                 }
+
+                const savedCalendar = saved.googleCalendar || {};
+                const weekShifts = savedCalendar.weekShifts && typeof savedCalendar.weekShifts === "object" && !Array.isArray(savedCalendar.weekShifts)
+                    ? { ...savedCalendar.weekShifts }
+                    : {};
+                const savedWeekKeys = new Set(Object.keys(weekShifts).filter((weekKey) => Array.isArray(weekShifts[weekKey])));
+                const legacyShifts = Array.isArray(savedCalendar.lastWeekShifts) ? savedCalendar.lastWeekShifts : [];
+                legacyShifts.forEach((shift) => {
+                    if (!shift || typeof shift !== "object" || typeof shift.date !== "string") return;
+                    const shiftDate = new Date(`${shift.date}T00:00:00`);
+                    if (!Number.isFinite(shiftDate.getTime())) return;
+                    const weekKey = getWeekKey(shiftDate);
+                    if (savedWeekKeys.has(weekKey)) return;
+                    if (!Array.isArray(weekShifts[weekKey])) weekShifts[weekKey] = [];
+                    weekShifts[weekKey].push(shift);
+                });
 
                 currentProfile = {
                     ...DEFAULT_PROFILE,
@@ -1287,11 +1454,18 @@
                     breakRules: { ...DEFAULT_PROFILE.breakRules, ...(saved.breakRules || {}) },
                     googleCalendar: {
                         ...DEFAULT_PROFILE.googleCalendar,
-                        ...(saved.googleCalendar || {}),
-                        lastWeekShifts: Array.isArray(saved.googleCalendar?.lastWeekShifts)
-                            ? saved.googleCalendar.lastWeekShifts.filter((shift) => shift && typeof shift === "object")
-                            : []
+                        ...savedCalendar,
+                        weekShifts,
+                        weekUpdatedAt: savedCalendar.weekUpdatedAt && typeof savedCalendar.weekUpdatedAt === "object" && !Array.isArray(savedCalendar.weekUpdatedAt)
+                            ? savedCalendar.weekUpdatedAt
+                            : {},
+                        weekSyncTimes: savedCalendar.weekSyncTimes && typeof savedCalendar.weekSyncTimes === "object" && !Array.isArray(savedCalendar.weekSyncTimes)
+                            ? savedCalendar.weekSyncTimes
+                            : {}
                     },
+                    weeklyBudgets: saved.weeklyBudgets && typeof saved.weeklyBudgets === "object" && !Array.isArray(saved.weeklyBudgets)
+                        ? saved.weeklyBudgets
+                        : {},
                     sliders: { ...DEFAULT_PROFILE.sliders, ...(saved.sliders || {}) },
                     calendarExpenses: Array.isArray(saved.calendarExpenses)
                         ? saved.calendarExpenses.filter((goal) => goal && typeof goal === "object")
@@ -1304,28 +1478,426 @@
         }
 
         function saveUserProfile(silent = false) {
+            if (isApplyingCloudProfile) return;
             currentProfile.username = "local";
             currentProfile.updatedAt = new Date().toISOString();
             try {
-                localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(currentProfile));
-                if (!silent) showCloudAlert("Profile saved on this device.", "success");
+                localStorage.setItem(getProfileStorageKey(), JSON.stringify(currentProfile));
+                scheduleCloudProfileSave();
+                if (!silent) {
+                    showCloudAlert(cloudUser ? "Saved on this device; syncing to your Google account." : "Profile saved on this device.", "success");
+                }
             } catch (error) {
                 console.error("Could not save the local profile:", error);
                 showCloudAlert("Could not save the profile on this device. Check browser storage settings.", "error");
             }
         }
 
-        function applyLoadedProfileToUI() {
-            document.getElementById('hoursInput').value = currentProfile.hours ?? 28;
-            if (currentProfile.sliders) {
-                document.getElementById('sliderRent').value = currentProfile.sliders.rent ?? 220;
-                document.getElementById('sliderFood').value = currentProfile.sliders.food ?? 50;
-                document.getElementById('sliderDebt').value = currentProfile.sliders.debt ?? 0;
-                document.getElementById('sliderFun').value = currentProfile.sliders.fun ?? 0;
-                document.getElementById('sliderSave').value = currentProfile.sliders.save ?? 0;
-                document.getElementById('sliderOther').value = currentProfile.sliders.other ?? 0;
+        function getProfileStorageKey(uid = cloudUser?.uid) {
+            return uid ? `${PROFILE_STORAGE_KEY}:uid:${uid}` : PROFILE_STORAGE_KEY;
+        }
+
+        function resetCurrentProfile() {
+            currentProfile = {
+                ...DEFAULT_PROFILE,
+                breakRules: { ...DEFAULT_PROFILE.breakRules },
+                googleCalendar: { ...DEFAULT_PROFILE.googleCalendar },
+                weeklyBudgets: {},
+                sliders: { ...DEFAULT_PROFILE.sliders },
+                calendarExpenses: []
+            };
+        }
+
+        function isFirebaseConfigured() {
+            return Object.values(FIREBASE_CONFIG).every((value) =>
+                typeof value === "string" && value.trim() !== "" && !value.startsWith("YOUR_FIREBASE_")
+            );
+        }
+
+        function updateCloudAuthUI() {
+            const button = document.getElementById("cloudAuthButton");
+            const status = document.getElementById("cloudAuthStatus");
+            if (!button || !status) return;
+
+            button.disabled = !firebaseAuth;
+            button.textContent = cloudUser ? "Sign out" : "Sign in with Google";
+            status.textContent = cloudUser
+                ? `Signed in: ${cloudUser.email || "Google account"}`
+                : (isFirebaseConfigured() ? "Not signed in — saving on this device" : "Add Firebase web config to enable cloud sync");
+        }
+
+        function initializeCloudSync() {
+            if (!isFirebaseConfigured()) {
+                updateCloudAuthUI();
+                return;
             }
-            updateCalculations();
+            if (typeof firebase === "undefined" || !firebase.auth || !firebase.database) {
+                updateCloudAuthUI();
+                document.getElementById("cloudAuthStatus").textContent = "Firebase libraries failed to load";
+                showCloudAlert("Firebase libraries did not load. Check your internet connection and reload the page.", "error");
+                return;
+            }
+
+            try {
+                if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+                firebaseAuth = firebase.auth();
+                firebaseDatabase = firebase.database();
+                firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+                    .then(() => {
+                        updateCloudAuthUI();
+                        firebaseAuth.onAuthStateChanged(handleCloudAuthStateChanged, (error) => {
+                            console.error("Google sign-in state could not be checked:", error);
+                            showCloudAlert(`Could not check Google sign-in: ${error.message}`, "error");
+                        });
+                    })
+                    .catch((error) => {
+                        console.error("Firebase sign-in persistence could not be enabled:", error);
+                        document.getElementById("cloudAuthStatus").textContent = "Google sign-in could not be initialized";
+                        showCloudAlert(`Could not initialize Google sign-in: ${error.message}`, "error");
+                    });
+            } catch (error) {
+                console.error("Firebase could not be initialized:", error);
+                document.getElementById("cloudAuthStatus").textContent = "Firebase setup error";
+                showCloudAlert(`Firebase setup error: ${error.message}`, "error");
+            }
+        }
+
+        async function toggleCloudAuth() {
+            if (!firebaseAuth) return;
+            try {
+                if (cloudUser) {
+                    saveUserProfile(true);
+                    try {
+                        await saveCloudProfileNow();
+                        clearCloudProfileCacheOnSignOut = true;
+                    } catch (error) {
+                        console.error("Could not sync before signing out:", error);
+                        showCloudAlert(`Could not sync the latest changes. This account's device copy is kept. ${error.message}`, "error");
+                    }
+                    await firebaseAuth.signOut();
+                    return;
+                }
+
+                await firebaseAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+            } catch (error) {
+                clearCloudProfileCacheOnSignOut = false;
+                console.error("Google sign-in or sign-out failed:", error);
+                showCloudAlert(`Google sign-in failed: ${error.message}`, "error");
+            }
+        }
+
+        function getProfileUpdatedAt(profile) {
+            const timestamp = Date.parse(profile?.updatedAt || "");
+            return Number.isFinite(timestamp) ? timestamp : 0;
+        }
+
+        function stableSerialize(value) {
+            if (Array.isArray(value)) return `[${value.map((item) => item === undefined ? "null" : stableSerialize(item)).join(",")}]`;
+            if (value && typeof value === "object") {
+                return `{${Object.keys(value).filter((key) => value[key] !== undefined).sort().map((key) => `${JSON.stringify(key)}:${stableSerialize(value[key])}`).join(",")}}`;
+            }
+            return JSON.stringify(value);
+        }
+
+        function mergeWeekMap(localMap, cloudMap, localTimes, cloudTimes) {
+            const merged = { ...(cloudMap || {}) };
+            Object.entries(localMap || {}).forEach(([weekKey, value]) => {
+                const localTime = Date.parse(localTimes?.[weekKey] || value?.updatedAt || "");
+                const cloudTime = Date.parse(cloudTimes?.[weekKey] || merged[weekKey]?.updatedAt || "");
+                if (!Object.prototype.hasOwnProperty.call(merged, weekKey) ||
+                    (Number.isFinite(localTime) && (!Number.isFinite(cloudTime) || localTime > cloudTime))) {
+                    merged[weekKey] = value;
+                }
+            });
+            return merged;
+        }
+
+        function mergeCloudProfiles(localProfile, cloudProfile) {
+            const localIsNewer = getProfileUpdatedAt(localProfile) > getProfileUpdatedAt(cloudProfile);
+            const newest = localIsNewer ? localProfile : cloudProfile;
+            const localCalendar = localProfile.googleCalendar || {};
+            const cloudCalendar = cloudProfile.googleCalendar || {};
+            const mergedBudgets = mergeWeekMap(
+                localProfile.weeklyBudgets,
+                cloudProfile.weeklyBudgets,
+                Object.fromEntries(Object.entries(localProfile.weeklyBudgets || {}).map(([key, value]) => [key, value?.updatedAt])),
+                Object.fromEntries(Object.entries(cloudProfile.weeklyBudgets || {}).map(([key, value]) => [key, value?.updatedAt]))
+            );
+            const localWeekTimes = { ...(localCalendar.weekSyncTimes || {}), ...(localCalendar.weekUpdatedAt || {}) };
+            const cloudWeekTimes = { ...(cloudCalendar.weekSyncTimes || {}), ...(cloudCalendar.weekUpdatedAt || {}) };
+            const mergedWeekTimes = {};
+            new Set([...Object.keys(localWeekTimes), ...Object.keys(cloudWeekTimes)]).forEach((weekKey) => {
+                const localTime = Date.parse(localWeekTimes[weekKey] || "");
+                const cloudTime = Date.parse(cloudWeekTimes[weekKey] || "");
+                if (localWeekTimes[weekKey] && (!cloudWeekTimes[weekKey] ||
+                    (Number.isFinite(localTime) && (!Number.isFinite(cloudTime) || localTime > cloudTime)))) {
+                    mergedWeekTimes[weekKey] = localWeekTimes[weekKey];
+                } else if (cloudWeekTimes[weekKey]) {
+                    mergedWeekTimes[weekKey] = cloudWeekTimes[weekKey];
+                }
+            });
+            const mergedShifts = mergeWeekMap(
+                localCalendar.weekShifts,
+                cloudCalendar.weekShifts,
+                localWeekTimes,
+                cloudWeekTimes
+            );
+            const mergedSyncTimes = {};
+            new Set([...Object.keys(localCalendar.weekSyncTimes || {}), ...Object.keys(cloudCalendar.weekSyncTimes || {})]).forEach((weekKey) => {
+                const localSync = localCalendar.weekSyncTimes?.[weekKey];
+                const cloudSync = cloudCalendar.weekSyncTimes?.[weekKey];
+                mergedSyncTimes[weekKey] = localSync && (!cloudSync || localSync > cloudSync) ? localSync : cloudSync;
+            });
+
+            return {
+                ...newest,
+                updatedAt: localIsNewer ? localProfile.updatedAt : cloudProfile.updatedAt,
+                weeklyBudgets: mergedBudgets,
+                googleCalendar: {
+                    ...newest.googleCalendar,
+                    weekShifts: mergedShifts,
+                    weekUpdatedAt: mergedWeekTimes,
+                    weekSyncTimes: mergedSyncTimes,
+                    lastSyncedAt: [localCalendar.lastSyncedAt, cloudCalendar.lastSyncedAt].filter(Boolean).sort().at(-1) || null
+                }
+            };
+        }
+
+        function applyCloudProfile(profile, uid) {
+            const storageKey = getProfileStorageKey(uid);
+            try {
+                localStorage.setItem(storageKey, JSON.stringify(profile));
+                isApplyingCloudProfile = true;
+                loadLocalProfile(storageKey);
+                applyLoadedProfileToUI();
+            } catch (error) {
+                console.error("Could not apply the Google account profile:", error);
+                showCloudAlert(`Could not load your cloud budget: ${error.message}`, "error");
+            } finally {
+                isApplyingCloudProfile = false;
+            }
+        }
+
+        async function handleCloudAuthStateChanged(user) {
+            const previousUser = cloudUser;
+            if (cloudProfileRef && cloudProfileListener) {
+                cloudProfileRef.off("value", cloudProfileListener);
+            }
+            cloudProfileRef = null;
+            cloudProfileListener = null;
+            if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+            cloudSaveTimer = null;
+            cloudUser = user;
+            updateCloudAuthUI();
+
+            if (!user) {
+                if (previousUser) {
+                    isApplyingCloudProfile = true;
+                    try {
+                        if (clearCloudProfileCacheOnSignOut) {
+                            localStorage.removeItem(getProfileStorageKey(previousUser.uid));
+                            clearCloudProfileCacheOnSignOut = false;
+                        }
+                        resetCurrentProfile();
+                        loadLocalProfile(PROFILE_STORAGE_KEY);
+                        applyLoadedProfileToUI();
+                    } finally {
+                        isApplyingCloudProfile = false;
+                    }
+                }
+                return;
+            }
+
+            const userStorageKey = getProfileStorageKey(user.uid);
+            const transferAnonymousProfile = !previousUser &&
+                !localStorage.getItem(userStorageKey) &&
+                Boolean(localStorage.getItem(PROFILE_STORAGE_KEY));
+            if (previousUser && previousUser.uid !== user.uid) {
+                resetCurrentProfile();
+                if (localStorage.getItem(userStorageKey)) loadLocalProfile(userStorageKey);
+            } else if (localStorage.getItem(userStorageKey)) {
+                loadLocalProfile(userStorageKey);
+            }
+            const ref = firebaseDatabase.ref(`users/${user.uid}/profile`);
+            cloudProfileRef = ref;
+
+            try {
+                const snapshot = await ref.once("value");
+                if (!cloudUser || cloudUser.uid !== user.uid) return;
+                if (snapshot.exists()) {
+                    const cloudProfile = snapshot.val();
+                    if (!cloudProfile || typeof cloudProfile !== "object" || Array.isArray(cloudProfile)) {
+                        throw new Error("The cloud profile has an invalid format.");
+                    }
+                    const merged = mergeCloudProfiles(currentProfile, cloudProfile);
+                    if (stableSerialize(merged) !== stableSerialize(cloudProfile)) await ref.set(merged);
+                    applyCloudProfile(merged, user.uid);
+                } else {
+                    await ref.set(currentProfile);
+                    applyCloudProfile(currentProfile, user.uid);
+                }
+
+                if (!cloudUser || cloudUser.uid !== user.uid) return;
+                if (transferAnonymousProfile) localStorage.removeItem(PROFILE_STORAGE_KEY);
+                cloudProfileListener = (updatedSnapshot) => {
+                    if (!updatedSnapshot.exists()) {
+                        scheduleCloudProfileSave();
+                        return;
+                    }
+                    const remoteProfile = updatedSnapshot.val();
+                    if (!remoteProfile || typeof remoteProfile !== "object" || Array.isArray(remoteProfile)) {
+                        showCloudAlert("The cloud profile has an invalid format and was not loaded.", "error");
+                        return;
+                    }
+                    const mergedProfile = mergeCloudProfiles(currentProfile, remoteProfile);
+                    const mergedJson = stableSerialize(mergedProfile);
+                    if (mergedJson !== stableSerialize(currentProfile)) applyCloudProfile(mergedProfile, user.uid);
+                    if (mergedJson !== stableSerialize(remoteProfile)) scheduleCloudProfileSave();
+                    else document.getElementById("cloudAuthStatus").textContent = `Synced: ${user.email || "Google account"}`;
+                };
+                ref.on("value", cloudProfileListener, (error) => {
+                    console.error("Cloud profile listener failed:", error);
+                    document.getElementById("cloudAuthStatus").textContent = "Cloud sync error — local copy saved";
+                    showCloudAlert(`Cloud sync failed: ${error.message}`, "error");
+                });
+                document.getElementById("cloudAuthStatus").textContent = `Synced: ${user.email || "Google account"}`;
+            } catch (error) {
+                console.error("Could not load the Google account profile:", error);
+                document.getElementById("cloudAuthStatus").textContent = "Cloud sync error — local copy saved";
+                showCloudAlert(`Could not load your cloud budget: ${error.message}`, "error");
+            }
+        }
+
+        async function saveCloudProfileNow() {
+            if (!cloudUser || !firebaseDatabase) return;
+            if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+            cloudSaveTimer = null;
+            const profileRef = firebaseDatabase.ref(`users/${cloudUser.uid}/profile`);
+            await profileRef.set(JSON.parse(JSON.stringify(currentProfile)));
+            document.getElementById("cloudAuthStatus").textContent = `Synced: ${cloudUser.email || "Google account"}`;
+        }
+
+        function scheduleCloudProfileSave() {
+            if (!cloudUser || !firebaseDatabase || isApplyingCloudProfile) return;
+            if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+            document.getElementById("cloudAuthStatus").textContent = "Saving to your Google account…";
+            cloudSaveTimer = setTimeout(() => {
+                saveCloudProfileNow().catch((error) => {
+                    console.error("Could not sync the profile to Firebase:", error);
+                    document.getElementById("cloudAuthStatus").textContent = "Cloud sync error — local copy saved";
+                    showCloudAlert(`Cloud save failed: ${error.message}. Your device copy is still saved.`, "error");
+                });
+            }, 700);
+        }
+
+        function applyLoadedProfileToUI() {
+            const weekBudget = currentProfile.weeklyBudgets?.[getWeekKey()];
+            const weekShifts = getSelectedWeekShifts();
+            const shiftHours = weekShifts.reduce((total, shift) => total + calculateShiftPaidHours(shift.rawHours, currentProfile.breakRules).paidHours, 0);
+            const hours = weekBudget?.hoursMode === "shifts"
+                ? shiftHours
+                : (weekBudget?.hours ?? (weekShifts.length ? shiftHours : currentProfile.hours ?? DEFAULT_PROFILE.hours));
+            document.getElementById('hoursInput').value = hours;
+
+            const sliders = weekBudget?.sliders || currentProfile.sliders || DEFAULT_PROFILE.sliders;
+            Object.entries(sliders).forEach(([key, value]) => {
+                const slider = document.getElementById(`slider${key.charAt(0).toUpperCase()}${key.slice(1)}`);
+                if (slider) slider.value = value;
+            });
+            updateCalculations(false);
+        }
+
+        function escapeSvgText(value) {
+            return String(value).replace(/[&<>"']/g, (character) => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&apos;"
+            })[character]);
+        }
+
+        function downloadBudgetChart() {
+            try {
+                const hours = Math.max(0, parseFloat(document.getElementById("hoursInput").value) || 0);
+                const gross = hours * currentProfile.hourlyRate;
+                const paye = calculateWeeklyPAYE(gross, currentProfile.taxCode, currentProfile.ietcEligible).weeklyPAYE;
+                const studentLoan = calculateStudentLoan(gross, currentProfile.taxCode);
+                const kiwiSaver = Math.round(gross * currentProfile.kiwiSaverRate * 100) / 100;
+                const acc = Math.round(gross * currentProfile.accRate * 100) / 100;
+                const netPay = Math.max(0, gross - paye - studentLoan - kiwiSaver - acc);
+                const categories = [
+                    { label: "Rent & Housing", value: Number(document.getElementById("sliderRent").value) || 0, color: "#60a5fa" },
+                    { label: "Food & Groceries", value: Number(document.getElementById("sliderFood").value) || 0, color: "#34d399" },
+                    { label: "Expense Goals", value: renderCalendarExpenses(), color: "#fb7185" },
+                    { label: "Debt Repayment", value: Number(document.getElementById("sliderDebt").value) || 0, color: "#c084fc" },
+                    { label: "Fun & Entertainment", value: Number(document.getElementById("sliderFun").value) || 0, color: "#fbbf24" },
+                    { label: "Savings", value: Number(document.getElementById("sliderSave").value) || 0, color: "#2dd4bf" },
+                    { label: "Other", value: Number(document.getElementById("sliderOther").value) || 0, color: "#38bdf8" }
+                ];
+                const allocated = categories.reduce((total, category) => total + category.value, 0);
+                const buffer = netPay - allocated;
+                const chartScale = Math.max(netPay, allocated, 1);
+                const barX = 96;
+                const barY = 337;
+                const barWidth = 1008;
+                const barHeight = 34;
+                let segmentX = barX;
+                const segments = categories.map((category) => {
+                    const width = (category.value / chartScale) * barWidth;
+                    const markup = category.value > 0
+                        ? `<rect x="${segmentX.toFixed(2)}" y="${barY}" width="${width.toFixed(2)}" height="${barHeight}" fill="${category.color}"/>`
+                        : "";
+                    segmentX += width;
+                    return markup;
+                }).join("");
+                const netMarkerX = barX + (netPay / chartScale) * barWidth;
+                const formatter = new Intl.NumberFormat("en-NZ", { style: "currency", currency: "NZD" });
+                const weekLabel = getSelectedWeekDateRange().label;
+                const categoryRows = categories.map((category, index) => {
+                    const column = index % 2;
+                    const row = Math.floor(index / 2);
+                    const x = column === 0 ? 96 : 626;
+                    const y = 436 + (row * 72);
+                    return `<circle cx="${x}" cy="${y}" r="7" fill="${category.color}"/><text x="${x + 20}" y="${y + 6}" class="category">${escapeSvgText(category.label)}</text><text x="${x + 490}" y="${y + 6}" class="amount" text-anchor="end">${formatter.format(category.value)}</text>`;
+                }).join("");
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="850" viewBox="0 0 1200 850">
+<style>text{font-family:Inter,Arial,sans-serif;fill:#e2e8f0}.muted{fill:#94a3b8;font-size:16px}.eyebrow{fill:#60a5fa;font-size:15px;font-weight:700;letter-spacing:2px}.title{font-size:38px;font-weight:800}.metric-label{fill:#94a3b8;font-size:14px}.metric{font-size:30px;font-weight:750}.category{font-size:17px;font-weight:600}.amount{font-size:17px;font-weight:700}.small{fill:#94a3b8;font-size:13px}</style>
+<rect width="1200" height="850" rx="28" fill="#020617"/>
+<rect x="28" y="28" width="1144" height="794" rx="22" fill="#0f172a" stroke="#1e293b" stroke-width="2"/>
+<text x="72" y="88" class="eyebrow">NZ PAY &amp; WEEKLY BUDGET PLANNER</text>
+<text x="72" y="145" class="title">Your weekly budget</text>
+<text x="72" y="178" class="muted">${escapeSvgText(weekLabel)}</text>
+<rect x="72" y="210" width="330" height="92" rx="16" fill="#111f36"/>
+<rect x="435" y="210" width="330" height="92" rx="16" fill="#111f36"/>
+<rect x="798" y="210" width="330" height="92" rx="16" fill="${buffer < 0 ? "#3f1724" : "#102b2b"}"/>
+<text x="96" y="244" class="metric-label">ESTIMATED TAKE-HOME</text><text x="96" y="281" class="metric">${formatter.format(netPay)}</text>
+<text x="459" y="244" class="metric-label">GROSS PAY • ${hours.toFixed(1)} HOURS</text><text x="459" y="281" class="metric">${formatter.format(gross)}</text>
+<text x="822" y="244" class="metric-label">REMAINING BUFFER</text><text x="822" y="281" class="metric">${formatter.format(buffer)}</text>
+<text x="96" y="326" class="metric-label">PLANNED ALLOCATIONS <tspan class="small">• marker shows take-home pay</tspan></text>
+<rect x="${barX}" y="${barY}" width="${barWidth}" height="${barHeight}" rx="10" fill="#1e293b"/>
+<svg x="${barX}" y="${barY}" width="${barWidth}" height="${barHeight}" viewBox="${barX} ${barY} ${barWidth} ${barHeight}">${segments}</svg>
+<line x1="${netMarkerX}" y1="${barY - 5}" x2="${netMarkerX}" y2="${barY + barHeight + 5}" stroke="#f8fafc" stroke-width="3"/>
+<text x="96" y="408" class="eyebrow">WEEKLY BREAKDOWN</text>
+${categoryRows}
+<line x1="72" y1="735" x2="1128" y2="735" stroke="#1e293b"/>
+<text x="72" y="772" class="small">Estimated deductions: PAYE ${formatter.format(paye)} • Student loan ${formatter.format(studentLoan)} • KiwiSaver ${formatter.format(kiwiSaver)} • ACC ${formatter.format(acc)}</text>
+<text x="72" y="798" class="small">Planning estimate only. Tax figures are estimates, not financial or tax advice.</text>
+</svg>`;
+                const file = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+                const url = URL.createObjectURL(file);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = `weekly-budget-${getWeekKey()}.svg`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 0);
+                showCloudAlert("Downloaded the selected week's budget chart as an SVG image.", "success");
+            } catch (error) {
+                console.error("Could not create the budget chart:", error);
+                showCloudAlert(`Could not download the budget chart: ${error.message}`, "error");
+            }
         }
 
         function showToast(msg) {
@@ -1409,13 +1981,17 @@
 
         function setHours(hrs) {
             document.getElementById('hoursInput').value = hrs;
+            setSelectedWeekHoursMode("manual");
             updateCalculations();
         }
 
         function setupEventListeners() {
             const hoursEl = document.getElementById('hoursInput');
             if (hoursEl) {
-                hoursEl.addEventListener('input', updateCalculations);
+                hoursEl.addEventListener('input', () => {
+                    setSelectedWeekHoursMode("manual");
+                    updateCalculations();
+                });
             }
 
             const sliderKeys = ['Rent', 'Food', 'Debt', 'Fun', 'Save', 'Other'];
@@ -1465,7 +2041,7 @@
             };
 
             toggleProfileModal();
-            if ((currentProfile.googleCalendar?.lastWeekShifts || []).length > 0) {
+            if (currentProfile.weeklyBudgets?.[getWeekKey()]?.hoursMode === "shifts") {
                 recalculateHoursFromShifts();
             } else {
                 updateCalculations();
@@ -1474,9 +2050,16 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            selectedWeekStart = getMondayOfWeek(new Date());
             loadLocalProfile();
             setupEventListeners();
-            applyLoadedProfileToUI();
+            isApplyingCloudProfile = true;
+            try {
+                applyLoadedProfileToUI();
+            } finally {
+                isApplyingCloudProfile = false;
+            }
+            initializeCloudSync();
         });
     </script>
 </body>
