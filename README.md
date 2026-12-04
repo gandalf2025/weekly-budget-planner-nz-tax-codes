@@ -3,6 +3,9 @@
 A browser-based weekly pay and budget planner. GitHub Pages serves the app from
 [`index.html`](./index.html).
 
+The published page is public. Do not enter sensitive personal or financial
+information until the app's data-storage access rules have been reviewed.
+
 ## Publish with GitHub Pages
 
 The site is published from the `webpage` branch and the repository root:
