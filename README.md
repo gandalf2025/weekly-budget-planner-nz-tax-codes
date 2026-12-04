@@ -75,12 +75,15 @@ its public Firebase web-app settings.
 13. In **Google Auth Platform**, add the `calendar.readonly` scope and your
     Google account as a test user while the app is in Testing. Calendar access
     is sensitive and public release may require Google's verification.
-14. Create a separate **Web application** OAuth client for Calendar. Add
-    `https://nzbudgetplanner.com` as an authorized JavaScript origin. Do not
-    add a client secret to this static website.
-15. On the site, open **Google Client ID / Calendar Settings**, enter that
-    Calendar client ID, and save. For each week to plan, select it with the
-    arrows and click **Sync Shifts**.
+14. Create a **Web application** OAuth client for Calendar. Add
+    `https://nzbudgetplanner.com` as an authorized JavaScript origin. The
+    planner uses its configured shared client ID for every user; users do not
+    need to create or enter their own client ID. Never add a client secret to
+    this static website.
+15. Users can optionally open **Calendar Settings** to choose a calendar ID
+    (the default is `primary`). To import shifts, select a week with the
+    arrows and click **Sync Shifts**, then approve Google's Calendar access
+    prompt.
 
 ## Weekly budgets and chart
 

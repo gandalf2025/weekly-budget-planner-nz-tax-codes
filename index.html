@@ -214,7 +214,7 @@
                         </div>
                         <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px]">
                             <button onclick="toggleGcalConfigModal()" class="text-slate-400 hover:text-blue-400 underline">
-                                Google Client ID / Calendar Settings
+                                Calendar Settings
                             </button>
                             <button onclick="toggleAddShiftModal()" class="text-blue-400 hover:underline font-medium">
                                 + Add Shift / Test Shift
@@ -635,7 +635,7 @@
         <span id="toastMsg">Settings Saved Successfully!</span>
     </div>
 
-    <!-- Modal: Google Calendar OAuth Client Settings -->
+    <!-- Modal: Google Calendar Settings -->
     <div id="gcalConfigModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
             <button onclick="toggleGcalConfigModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">
@@ -643,23 +643,19 @@
             </button>
             <h3 class="text-lg font-bold text-slate-100 mb-1 flex items-center space-x-2">
                 <i class="fa-brands fa-google text-blue-400"></i>
-                <span>Google Calendar Shift Sync Setup</span>
+                <span>Google Calendar Settings</span>
             </h3>
             <p class="text-xs text-slate-400 mb-4">
-                Enter your Google Cloud OAuth Client ID and calendar ID to import shifts for the selected week into this device's profile.
+                Connect your Google account to import shifts. The planner uses its shared OAuth client; choose the calendar to sync.
             </p>
             <form onsubmit="handleGcalConfigSubmit(event)" class="space-y-3 text-xs">
-                <div>
-                    <label class="block text-slate-300 font-medium mb-1">Google OAuth Client ID</label>
-                    <input type="text" id="gcalClientIdInput" placeholder="xxxx.apps.googleusercontent.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
-                </div>
                 <div>
                     <label class="block text-slate-300 font-medium mb-1">Calendar ID (default: primary)</label>
                     <input type="text" id="gcalCalendarIdInput" placeholder="primary" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
                 </div>
                 <div class="flex justify-end space-x-2 pt-3 border-t border-slate-800">
                     <button type="button" onclick="toggleGcalConfigModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">Cancel</button>
-                    <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 font-semibold text-white">Save Calendar Config</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 font-semibold text-white">Save Calendar Settings</button>
                 </div>
             </form>
         </div>
@@ -721,7 +717,6 @@
                 over9HoursMins: 60  // two 0.5 hr (1.0 hr) unpaid breaks for any shift > 9 hours
             },
             googleCalendar: {
-                clientId: "",
                 calendarId: "primary",
                 lastSyncedAt: null,
                 weekShifts: {},
@@ -743,6 +738,7 @@
             appId: "1:314538187565:web:b43f5ffcef0571b095d1a4",
             measurementId: "G-LNWEZL8S32"
         };
+        const GOOGLE_CALENDAR_CLIENT_ID = "666886655818-60tv3l3mo0vst57nu10tp5kemo14qt6k.apps.googleusercontent.com";
         const TAX_BRACKETS = [
             { threshold: 15600, rate: 0.105 },
             { threshold: 53500, rate: 0.175 },
@@ -1089,17 +1085,16 @@
         }
 
         function syncSelectedWeekFromGoogle() {
-            const clientId = (currentProfile.googleCalendar?.clientId || "").trim();
             const calendarId = encodeURIComponent((currentProfile.googleCalendar?.calendarId || "primary").trim() || "primary");
 
-            if (!clientId || typeof google === "undefined" || !google.accounts?.oauth2) {
-                showCloudAlert("Add your Google OAuth Client ID in Calendar Settings, or use '+ Add Shift' to enter shifts manually.", "warning");
+            if (typeof google === "undefined" || !google.accounts?.oauth2) {
+                showCloudAlert("Google Calendar sign-in did not load. Check your connection, reload the page, or use '+ Add Shift' to enter shifts manually.", "warning");
                 renderSelectedWeekShifts();
                 return;
             }
 
             const tokenClient = google.accounts.oauth2.initTokenClient({
-                client_id: clientId,
+                client_id: GOOGLE_CALENDAR_CLIENT_ID,
                 scope: "https://www.googleapis.com/auth/calendar.readonly",
                 callback: async (tokenResponse) => {
                     if (tokenResponse.error || !tokenResponse.access_token) {
@@ -1163,7 +1158,6 @@
         function toggleGcalConfigModal() {
             const modal = document.getElementById('gcalConfigModal');
             if (modal.classList.contains('hidden')) {
-                document.getElementById('gcalClientIdInput').value = currentProfile.googleCalendar?.clientId || "";
                 document.getElementById('gcalCalendarIdInput').value = currentProfile.googleCalendar?.calendarId || "primary";
             }
             modal.classList.toggle('hidden');
@@ -1173,7 +1167,6 @@
             e.preventDefault();
             currentProfile.googleCalendar = {
                 ...(currentProfile.googleCalendar || {}),
-                clientId: document.getElementById('gcalClientIdInput').value.trim(),
                 calendarId: (document.getElementById('gcalCalendarIdInput').value || "primary").trim()
             };
             toggleGcalConfigModal();
@@ -1212,7 +1205,7 @@
                 return;
             }
             if (!currentProfile.googleCalendar) {
-                currentProfile.googleCalendar = { clientId: "", calendarId: "primary", lastSyncedAt: null, weekShifts: {}, weekSyncTimes: {} };
+                currentProfile.googleCalendar = { calendarId: "primary", lastSyncedAt: null, weekShifts: {}, weekSyncTimes: {} };
             }
             if (!currentProfile.googleCalendar.weekShifts || typeof currentProfile.googleCalendar.weekShifts !== "object") {
                 currentProfile.googleCalendar.weekShifts = {};
@@ -1439,6 +1432,8 @@
                 }
 
                 const savedCalendar = saved.googleCalendar || {};
+                const savedCalendarSettings = { ...savedCalendar };
+                delete savedCalendarSettings.clientId;
                 const weekShifts = savedCalendar.weekShifts && typeof savedCalendar.weekShifts === "object" && !Array.isArray(savedCalendar.weekShifts)
                     ? { ...savedCalendar.weekShifts }
                     : {};
@@ -1461,7 +1456,7 @@
                     breakRules: { ...DEFAULT_PROFILE.breakRules, ...(saved.breakRules || {}) },
                     googleCalendar: {
                         ...DEFAULT_PROFILE.googleCalendar,
-                        ...savedCalendar,
+                        ...savedCalendarSettings,
                         weekShifts,
                         weekUpdatedAt: savedCalendar.weekUpdatedAt && typeof savedCalendar.weekUpdatedAt === "object" && !Array.isArray(savedCalendar.weekUpdatedAt)
                             ? savedCalendar.weekUpdatedAt
@@ -1624,6 +1619,8 @@
             const newest = localIsNewer ? localProfile : cloudProfile;
             const localCalendar = localProfile.googleCalendar || {};
             const cloudCalendar = cloudProfile.googleCalendar || {};
+            const newestCalendar = { ...(newest.googleCalendar || {}) };
+            delete newestCalendar.clientId;
             const mergedBudgets = mergeWeekMap(
                 localProfile.weeklyBudgets,
                 cloudProfile.weeklyBudgets,
@@ -1661,7 +1658,7 @@
                 updatedAt: localIsNewer ? localProfile.updatedAt : cloudProfile.updatedAt,
                 weeklyBudgets: mergedBudgets,
                 googleCalendar: {
-                    ...newest.googleCalendar,
+                    ...newestCalendar,
                     weekShifts: mergedShifts,
                     weekUpdatedAt: mergedWeekTimes,
                     weekSyncTimes: mergedSyncTimes,
