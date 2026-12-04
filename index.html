@@ -2108,6 +2108,9 @@
                 : "This is separate from your Google password. It is never sent to Firebase.";
             secret.value = "";
             confirm.value = "";
+            secret.disabled = false;
+            confirm.disabled = false;
+            secret.required = true;
             secret.autocomplete = mode === "create" ? "new-password" : "off";
             secret.minLength = mode === "create" ? 12 : 0;
             credentials.classList.remove("hidden");
@@ -2163,6 +2166,8 @@
                     }
                     document.getElementById("cloudVaultSecret").value = "";
                     document.getElementById("cloudVaultConfirm").value = "";
+                    document.getElementById("cloudVaultSecret").disabled = true;
+                    document.getElementById("cloudVaultConfirm").disabled = true;
                     document.getElementById("cloudVaultRecoveryKey").textContent = pendingVaultRecoveryKey;
                     document.getElementById("cloudVaultCredentials").classList.add("hidden");
                     document.getElementById("cloudVaultRecoveryPanel").classList.remove("hidden");
