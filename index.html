@@ -339,10 +339,10 @@
                             </div>
                             <div class="flex items-center space-x-1">
                                 <span class="text-xs text-slate-400">$</span>
-                                <input type="number" id="numRent" value="220" min="0" max="2000" step="5" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-right text-sm font-bold text-blue-400">
+                                <input type="number" id="numRent" value="500" min="0" max="2000" step="0.01" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-right text-sm font-bold text-blue-400">
                             </div>
                         </div>
-                        <input type="range" id="sliderRent" value="220" min="0" max="600" step="5" class="w-full accent-blue-500 bg-slate-800 rounded-lg h-2">
+                        <input type="range" id="sliderRent" value="500" min="0" max="2000" step="0.01" class="w-full accent-blue-500 bg-slate-800 rounded-lg h-2">
                     </div>
 
                     <!-- Food & Groceries -->
@@ -611,6 +611,12 @@
                     <input type="number" id="cfgHours" step="0.5" min="0" max="100" placeholder="e.g. 40" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
                 </div>
 
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Weekly rent & housing (NZD)</label>
+                    <input type="number" id="cfgWeeklyRent" step="0.01" min="0" max="2000" placeholder="500" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
+                    <p class="mt-1 text-[11px] text-slate-400">Used by automatic budget allocation. Leave blank to use $500 per week.</p>
+                </div>
+
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-slate-300 font-medium mb-1">KiwiSaver (%)</label>
@@ -764,6 +770,7 @@
             debtDefaultPct: 0.15,
             ietcEligible: false,
             hours: 40,
+            weeklyRent: 500,
             breakRules: {
                 over4HoursMins: 30,
                 over9HoursMins: 60
@@ -783,7 +790,7 @@
             },
             weeklyBudgets: {},
             calendarExpenses: [],
-            sliders: { rent: 220, food: 50, debt: 140, fun: 0, save: 0, other: 0 }
+            sliders: { rent: 500, food: 50, debt: 140, fun: 0, save: 0, other: 0 }
         };
         const PROFILE_STORAGE_KEY = "nz-budget-planner-profile-v1";
         const CLOUD_VAULT_FORMAT = "nz-budget-planner-encrypted-profile-v1";
@@ -1366,7 +1373,7 @@
             const acc = Math.round(grossPay * currentProfile.accRate * 100) / 100;
             const netPay = Math.max(0, grossPay - (paye + sl + ks + acc));
 
-            const rent = 220;
+            const rent = parseFloat(document.getElementById('sliderRent').value) || 0;
             const food = 50;
             const calendarWeekly = renderCalendarExpenses();
             const debtTarget = Math.min(netPay * currentProfile.debtDefaultPct, Math.max(0, netPay - rent - food - calendarWeekly));
@@ -1375,7 +1382,6 @@
             const save = Math.round((remaining * 0.40) * 100) / 100;
             const other = Math.round((remaining * 0.20) * 100) / 100;
 
-            document.getElementById('sliderRent').value = rent;
             document.getElementById('sliderFood').value = food;
             document.getElementById('sliderDebt').value = debtTarget;
             document.getElementById('sliderFun').value = fun;
@@ -1504,6 +1510,22 @@
                     throw new Error("Saved profile has an invalid format.");
                 }
 
+                const hasWeeklyRentSetting = saved.weeklyRent !== undefined &&
+                    saved.weeklyRent !== null &&
+                    saved.weeklyRent !== "" &&
+                    Number.isFinite(Number(saved.weeklyRent)) &&
+                    Number(saved.weeklyRent) >= 0;
+                const savedSliders = { ...DEFAULT_PROFILE.sliders, ...(saved.sliders || {}) };
+                const weeklyBudgets = saved.weeklyBudgets && typeof saved.weeklyBudgets === "object" && !Array.isArray(saved.weeklyBudgets)
+                    ? { ...saved.weeklyBudgets }
+                    : {};
+                if (!hasWeeklyRentSetting) {
+                    if (savedSliders.rent === 220) savedSliders.rent = DEFAULT_PROFILE.weeklyRent;
+                    Object.values(weeklyBudgets).forEach((budget) => {
+                        if (budget?.sliders?.rent === 220) budget.sliders.rent = DEFAULT_PROFILE.weeklyRent;
+                    });
+                }
+
                 const savedCalendar = saved.googleCalendar || {};
                 const savedCalendarSettings = { ...savedCalendar };
                 delete savedCalendarSettings.clientId;
@@ -1527,6 +1549,9 @@
                     ...saved,
                     username: "local",
                     settingsConfigured: saved.settingsConfigured === true,
+                    weeklyRent: Number.isFinite(Number(saved.weeklyRent)) && saved.weeklyRent !== null && saved.weeklyRent !== ""
+                        ? Math.max(0, Number(saved.weeklyRent))
+                        : DEFAULT_PROFILE.weeklyRent,
                     breakRules: { ...DEFAULT_PROFILE.breakRules, ...(saved.breakRules || {}) },
                     googleCalendar: {
                         ...DEFAULT_PROFILE.googleCalendar,
@@ -1539,10 +1564,8 @@
                             ? savedCalendar.weekSyncTimes
                             : {}
                     },
-                    weeklyBudgets: saved.weeklyBudgets && typeof saved.weeklyBudgets === "object" && !Array.isArray(saved.weeklyBudgets)
-                        ? saved.weeklyBudgets
-                        : {},
-                    sliders: { ...DEFAULT_PROFILE.sliders, ...(saved.sliders || {}) },
+                    weeklyBudgets,
+                    sliders: savedSliders,
                     calendarExpenses: Array.isArray(saved.calendarExpenses)
                         ? saved.calendarExpenses.filter((goal) => goal && typeof goal === "object")
                         : []
@@ -2634,8 +2657,8 @@ ${categoryRows}
                 ? "Set Up Your Pay Profile"
                 : "Pay & Tax Settings";
             document.getElementById('profileModalDescription').textContent = isInitialSettingsSetup
-                ? "Enter your own details or skip to save an editable starter: $30/hour, tax code M (no student loan), 3.5% KiwiSaver and 40 hours/week. This is not a national average. “Not now” will ask again next sign-in."
-                : "Configure hourly pay rate, NZ tax code, KiwiSaver, and default debt priority.";
+                ? "Enter your own details or skip to save an editable starter: $30/hour, tax code M (no student loan), 3.5% KiwiSaver, 40 hours/week and $500/week rent. This is not a national average. “Not now” will ask again next sign-in."
+                : "Configure hourly pay rate, NZ tax code, KiwiSaver, weekly rent, and default debt priority.";
             document.getElementById('profileModalCancel').textContent = isInitialSettingsSetup ? "Not now" : "Cancel";
             document.getElementById('profileModalSave').textContent = isInitialSettingsSetup ? "Save my settings" : "Save Settings";
             document.getElementById('useGenericSettingsButton').classList.toggle('hidden', !isInitialSettingsSetup);
@@ -2649,6 +2672,7 @@ ${categoryRows}
                 document.getElementById('cfgHourlyRate').value = isInitialSettingsSetup ? "" : profileSettings.hourlyRate;
                 document.getElementById('cfgTaxCode').value = profileSettings.taxCode;
                 document.getElementById('cfgHours').value = isInitialSettingsSetup ? "" : profileSettings.hours;
+                document.getElementById('cfgWeeklyRent').value = profileSettings.weeklyRent ?? DEFAULT_PROFILE.weeklyRent;
                 document.getElementById('cfgKiwiSaver').value = String(profileSettings.kiwiSaverRate);
                 document.getElementById('cfgDebtPct').value = Math.round((profileSettings.debtDefaultPct ?? 0.15) * 100);
                 document.getElementById('cfgIetc').checked = Boolean(profileSettings.ietcEligible);
@@ -2688,6 +2712,7 @@ ${categoryRows}
             }
 
             applyLoadedProfileToUI();
+            document.getElementById('sliderRent').value = currentProfile.weeklyRent;
             if (!hasCurrentWeekBudget) setDefaultAllocations();
             updateCalculations();
             showCloudAlert("Typical New Zealand starting settings applied. You can personalize them any time.", "success");
@@ -2697,8 +2722,12 @@ ${categoryRows}
             e.preventDefault();
             const hourlyRate = Number(document.getElementById('cfgHourlyRate').value);
             const typicalHours = Number(document.getElementById('cfgHours').value);
+            const rentInput = document.getElementById('cfgWeeklyRent').value.trim();
+            const weeklyRent = rentInput ? Number(rentInput) : DEFAULT_PROFILE.weeklyRent;
             currentProfile.hourlyRate = Number.isFinite(hourlyRate) ? hourlyRate : GENERIC_PROFILE_SETTINGS.hourlyRate;
             currentProfile.hours = Number.isFinite(typicalHours) ? typicalHours : GENERIC_PROFILE_SETTINGS.hours;
+            currentProfile.weeklyRent = Number.isFinite(weeklyRent) && weeklyRent >= 0 ? weeklyRent : DEFAULT_PROFILE.weeklyRent;
+            document.getElementById('sliderRent').value = currentProfile.weeklyRent;
             currentProfile.taxCode = document.getElementById('cfgTaxCode').value;
             currentProfile.kiwiSaverRate = parseFloat(document.getElementById('cfgKiwiSaver').value) || 0;
             currentProfile.debtDefaultPct = (parseFloat(document.getElementById('cfgDebtPct').value) || 0) / 100;
