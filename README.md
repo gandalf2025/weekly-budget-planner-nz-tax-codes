@@ -13,6 +13,13 @@ only timed events whose titles contain "shift" (case-insensitive). Manual
 hours remain editable for past, current, and future weeks. The selected week's
 budget can be downloaded as an SVG chart.
 
+On the first successful Google sign-in, each account is asked to enter its pay
+and tax settings. Users can instead skip and save an editable generic example:
+$30/hour, 40 hours/week, tax code M, 3.5% KiwiSaver, no student loan or IETC,
+15% debt allocation, and standard break settings. The example is not a
+statistical average or tax advice. The choice is saved to that account and the
+setup prompt will not return after settings are saved.
+
 ## Security and cost
 
 The Firebase web configuration in `index.html` is public browser configuration,

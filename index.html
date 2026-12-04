@@ -167,12 +167,12 @@
                 <div class="space-y-4">
                     <div class="flex items-center justify-between">
                         <h2 class="font-bold text-base text-slate-100">Step 1: Weekly Hours</h2>
-                        <span id="rateBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">$24.15 / hr</span>
+                        <span id="rateBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">$30.00 / hr</span>
                     </div>
 
                     <div>
                         <label for="hoursInput" class="block text-xs text-slate-400 mb-1.5">Hours for selected week</label>
-                        <input type="number" id="hoursInput" value="28" min="0" max="100" step="0.5"
+                        <input type="number" id="hoursInput" value="40" min="0" max="100" step="0.5"
                             class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-lg font-bold text-white focus:outline-none focus:border-blue-500">
                         <p class="mt-1 text-[11px] text-slate-500">Editable manual hours for any week; syncing shifts recalculates the total.</p>
                     </div>
@@ -180,9 +180,9 @@
                     <div class="grid grid-cols-5 gap-1.5">
                         <button onclick="setHours(15)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg text-xs font-medium">15h</button>
                         <button onclick="setHours(20)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg text-xs font-medium">20h</button>
-                        <button onclick="setHours(28)" class="bg-blue-600/30 hover:bg-blue-600/40 border border-blue-500/40 text-blue-200 py-1.5 rounded-lg text-xs font-bold">28h</button>
+                        <button onclick="setHours(30)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg text-xs font-medium">30h</button>
                         <button onclick="setHours(35)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg text-xs font-medium">35h</button>
-                        <button onclick="setHours(40)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg text-xs font-medium">40h</button>
+                        <button onclick="setHours(40)" class="bg-blue-600/30 hover:bg-blue-600/40 border border-blue-500/40 text-blue-200 py-1.5 rounded-lg text-xs font-bold">40h</button>
                     </div>
 
                     <!-- Google Calendar shift sync for the selected week -->
@@ -224,8 +224,8 @@
                 </div>
 
                 <div class="border-t border-slate-800 pt-4 flex items-center justify-between text-xs text-slate-400">
-                    <span>Tax Code: <strong id="summaryTaxCode" class="text-slate-200">ME SL</strong></span>
-                    <span>KiwiSaver: <strong id="summaryKS" class="text-slate-200">10%</strong></span>
+                    <span>Tax Code: <strong id="summaryTaxCode" class="text-slate-200">M</strong></span>
+                    <span>KiwiSaver: <strong id="summaryKS" class="text-slate-200">3.5%</strong></span>
                     <button onclick="toggleProfileModal()" class="text-blue-400 hover:underline text-xs">Edit Settings</button>
                 </div>
             </div>
@@ -469,14 +469,14 @@
                     <div class="mt-5 pt-4 border-t border-slate-800 space-y-2 text-xs">
                         <div class="flex justify-between">
                             <span class="text-slate-400">Hours & Rate:</span>
-                            <span class="text-slate-200 font-medium"><span id="tblHours">28</span>h @ $<span id="tblRate">24.15</span></span>
+                            <span class="text-slate-200 font-medium"><span id="tblHours">40</span>h @ $<span id="tblRate">30.00</span></span>
                         </div>
                         <div class="flex justify-between">
                             <span class="text-slate-400">Gross Pay:</span>
-                            <span id="tblGross" class="text-slate-200 font-semibold">$676.20</span>
+                            <span id="tblGross" class="text-slate-200 font-semibold">$1,200.00</span>
                         </div>
                         <div class="flex justify-between">
-                            <span class="text-slate-400">PAYE (<span id="tblTaxCode">ME SL</span>):</span>
+                            <span class="text-slate-400">PAYE (<span id="tblTaxCode">M</span>):</span>
                             <span id="tblPAYE" class="text-blue-400 font-medium">-$0.00</span>
                         </div>
                         <div id="ietcRow" class="flex justify-between text-emerald-400/90">
@@ -509,7 +509,7 @@
                         Apply Auto-Prioritization (15% Debt Default)
                     </button>
                     <button onclick="resetToBaseline()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs py-2.5 px-4 rounded-xl font-medium transition-colors">
-                        Reset to 28h Baseline
+                        Reset to 40h Baseline
                     </button>
                     <button onclick="clearAllSliders()" class="w-full bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-400 text-xs py-2.5 px-4 rounded-xl font-medium transition-colors">
                         Clear Sliders
@@ -529,22 +529,22 @@
 
     <!-- Modal: Edit Pay & Tax Profile Settings -->
     <div id="profileModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl relative">
             <button onclick="toggleProfileModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
-            <h3 class="text-xl font-bold text-slate-100 mb-1 flex items-center space-x-2">
+            <h3 id="profileModalTitle" class="text-xl font-bold text-slate-100 mb-1 flex items-center space-x-2">
                 <i class="fa-solid fa-sliders text-blue-400"></i>
                 <span>Pay & Tax Settings</span>
             </h3>
-            <p class="text-xs text-slate-400 mb-5">Configure hourly pay rate, NZ tax code, KiwiSaver, and default debt priority.</p>
+            <p id="profileModalDescription" class="text-xs text-slate-400 mb-5">Configure hourly pay rate, NZ tax code, KiwiSaver, and default debt priority.</p>
 
             <form id="profileForm" onsubmit="handleProfileSubmit(event)" class="space-y-4 text-xs">
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-slate-300 font-medium mb-1">Hourly Rate ($ NZD)</label>
-                        <input type="number" id="cfgHourlyRate" step="0.05" min="0" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
+                        <input type="number" id="cfgHourlyRate" step="0.05" min="0" placeholder="e.g. 30.00" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
                     </div>
                     <div>
                         <label class="block text-slate-300 font-medium mb-1">Tax Code</label>
@@ -559,6 +559,11 @@
                     </div>
                 </div>
 
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Typical paid hours per week</label>
+                    <input type="number" id="cfgHours" step="0.5" min="0" max="100" placeholder="e.g. 40" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
+                </div>
+
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-slate-300 font-medium mb-1">KiwiSaver (%)</label>
@@ -567,6 +572,7 @@
                             <option value="0.08">8%</option>
                             <option value="0.06">6%</option>
                             <option value="0.04">4%</option>
+                            <option value="0.035">3.5% (default)</option>
                             <option value="0.03">3%</option>
                             <option value="0">0%</option>
                         </select>
@@ -596,9 +602,10 @@
                     </div>
                 </div>
 
-                <div class="flex justify-end space-x-3 pt-4 border-t border-slate-800">
-                    <button type="button" onclick="toggleProfileModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">Cancel</button>
-                    <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 font-semibold text-white">Save Settings</button>
+                <div class="flex flex-wrap justify-end gap-2 pt-4 border-t border-slate-800">
+                    <button id="profileModalCancel" type="button" onclick="toggleProfileModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">Cancel</button>
+                    <button id="useGenericSettingsButton" type="button" onclick="useGenericProfileSettings()" class="hidden px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Skip — use typical NZ settings</button>
+                    <button id="profileModalSave" type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 font-semibold text-white">Save Settings</button>
                 </div>
             </form>
         </div>
@@ -703,19 +710,23 @@
 
     <!-- Application Script Logic -->
     <script>
+        const GENERIC_PROFILE_SETTINGS = {
+            hourlyRate: 30,
+            taxCode: "M",
+            kiwiSaverRate: 0.035,
+            debtDefaultPct: 0.15,
+            ietcEligible: false,
+            hours: 40,
+            breakRules: {
+                over4HoursMins: 30,
+                over9HoursMins: 60
+            }
+        };
         const DEFAULT_PROFILE = {
             username: "local",
-            hourlyRate: 24.15,
-            taxCode: "ME SL",
-            kiwiSaverRate: 0.10,
+            ...GENERIC_PROFILE_SETTINGS,
+            settingsConfigured: false,
             accRate: 0.0175,
-            ietcEligible: true,
-            hours: 28,
-            debtDefaultPct: 0.15, // 15% debt priority default
-            breakRules: {
-                over4HoursMins: 30, // 0.5 hr unpaid break for any shift > 4 hours
-                over9HoursMins: 60  // two 0.5 hr (1.0 hr) unpaid breaks for any shift > 9 hours
-            },
             googleCalendar: {
                 calendarId: "primary",
                 lastSyncedAt: null,
@@ -725,7 +736,7 @@
             },
             weeklyBudgets: {},
             calendarExpenses: [],
-            sliders: { rent: 220, food: 50, debt: 72.59, fun: 0, save: 0, other: 0 }
+            sliders: { rent: 220, food: 50, debt: 140, fun: 0, save: 0, other: 0 }
         };
         const PROFILE_STORAGE_KEY = "nz-budget-planner-profile-v1";
         const FIREBASE_CONFIG = {
@@ -762,6 +773,7 @@
         let cloudSaveTimer = null;
         let isApplyingCloudProfile = false;
         let clearCloudProfileCacheOnSignOut = false;
+        let isInitialSettingsSetup = false;
 
         function calculateAnnualIncomeTax(annualIncome) {
             let remainingIncome = Math.max(0, Number(annualIncome) || 0);
@@ -1453,6 +1465,7 @@
                     ...DEFAULT_PROFILE,
                     ...saved,
                     username: "local",
+                    settingsConfigured: saved.settingsConfigured === true,
                     breakRules: { ...DEFAULT_PROFILE.breakRules, ...(saved.breakRules || {}) },
                     googleCalendar: {
                         ...DEFAULT_PROFILE.googleCalendar,
@@ -1656,6 +1669,7 @@
             return {
                 ...newest,
                 updatedAt: localIsNewer ? localProfile.updatedAt : cloudProfile.updatedAt,
+                settingsConfigured: localProfile.settingsConfigured === true || cloudProfile.settingsConfigured === true,
                 weeklyBudgets: mergedBudgets,
                 googleCalendar: {
                     ...newestCalendar,
@@ -1765,6 +1779,7 @@
                     showCloudAlert(`Cloud sync failed: ${error.message}`, "error");
                 });
                 document.getElementById("cloudAuthStatus").textContent = `Synced: ${user.email || "Google account"}`;
+                showInitialProfileSetup();
             } catch (error) {
                 console.error("Could not load the Google account profile:", error);
                 document.getElementById("cloudAuthStatus").textContent = "Cloud sync error — local copy saved";
@@ -1966,10 +1981,11 @@ ${categoryRows}
         }
 
         function resetToBaseline() {
-            document.getElementById('hoursInput').value = 28;
+            document.getElementById('hoursInput').value = GENERIC_PROFILE_SETTINGS.hours;
+            setSelectedWeekHoursMode("manual");
             setDefaultAllocations();
             updateCalculations();
-            showCloudAlert("Reset to the default 28-hour budget baseline.", "info");
+            showCloudAlert(`Reset to the ${GENERIC_PROFILE_SETTINGS.hours}-hour budget baseline.`, "info");
         }
 
         function clearAllSliders() {
@@ -2017,33 +2033,93 @@ ${categoryRows}
             });
         }
 
+        function updateProfileModalPresentation() {
+            document.getElementById('profileModalTitle').querySelector('span').textContent = isInitialSettingsSetup
+                ? "Set Up Your Pay Profile"
+                : "Pay & Tax Settings";
+            document.getElementById('profileModalDescription').textContent = isInitialSettingsSetup
+                ? "Enter your own details or skip to save an editable starter: $30/hour, tax code M (no student loan), 3.5% KiwiSaver and 40 hours/week. This is not a national average. “Not now” will ask again next sign-in."
+                : "Configure hourly pay rate, NZ tax code, KiwiSaver, and default debt priority.";
+            document.getElementById('profileModalCancel').textContent = isInitialSettingsSetup ? "Not now" : "Cancel";
+            document.getElementById('profileModalSave').textContent = isInitialSettingsSetup ? "Save my settings" : "Save Settings";
+            document.getElementById('useGenericSettingsButton').classList.toggle('hidden', !isInitialSettingsSetup);
+        }
+
         function toggleProfileModal() {
             const modal = document.getElementById('profileModal');
             const isHidden = modal.classList.contains('hidden');
             if (isHidden) {
-                document.getElementById('cfgHourlyRate').value = currentProfile.hourlyRate;
-                document.getElementById('cfgTaxCode').value = currentProfile.taxCode;
-                document.getElementById('cfgKiwiSaver').value = String(currentProfile.kiwiSaverRate);
-                document.getElementById('cfgDebtPct').value = Math.round((currentProfile.debtDefaultPct ?? 0.15) * 100);
-                document.getElementById('cfgIetc').checked = Boolean(currentProfile.ietcEligible);
-                document.getElementById('cfgBreakOver4').value = currentProfile.breakRules?.over4HoursMins ?? 30;
-                document.getElementById('cfgBreakOver9').value = currentProfile.breakRules?.over9HoursMins ?? 60;
+                const profileSettings = isInitialSettingsSetup ? GENERIC_PROFILE_SETTINGS : currentProfile;
+                document.getElementById('cfgHourlyRate').value = isInitialSettingsSetup ? "" : profileSettings.hourlyRate;
+                document.getElementById('cfgTaxCode').value = profileSettings.taxCode;
+                document.getElementById('cfgHours').value = isInitialSettingsSetup ? "" : profileSettings.hours;
+                document.getElementById('cfgKiwiSaver').value = String(profileSettings.kiwiSaverRate);
+                document.getElementById('cfgDebtPct').value = Math.round((profileSettings.debtDefaultPct ?? 0.15) * 100);
+                document.getElementById('cfgIetc').checked = Boolean(profileSettings.ietcEligible);
+                document.getElementById('cfgBreakOver4').value = profileSettings.breakRules?.over4HoursMins ?? 30;
+                document.getElementById('cfgBreakOver9').value = profileSettings.breakRules?.over9HoursMins ?? 60;
             }
             modal.classList.toggle('hidden');
+            if (!isHidden) isInitialSettingsSetup = false;
+            updateProfileModalPresentation();
+        }
+
+        function showInitialProfileSetup() {
+            if (!cloudUser || currentProfile.settingsConfigured || isInitialSettingsSetup) return;
+            isInitialSettingsSetup = true;
+            const modal = document.getElementById('profileModal');
+            if (!modal.classList.contains('hidden')) modal.classList.add('hidden');
+            toggleProfileModal();
+        }
+
+        function useGenericProfileSettings() {
+            const currentWeekKey = getWeekKey();
+            const hasCurrentWeekBudget = Boolean(currentProfile.weeklyBudgets?.[currentWeekKey]);
+            Object.assign(currentProfile, GENERIC_PROFILE_SETTINGS, {
+                settingsConfigured: true,
+                breakRules: { ...GENERIC_PROFILE_SETTINGS.breakRules }
+            });
+            isInitialSettingsSetup = false;
+            toggleProfileModal();
+
+            if (!hasCurrentWeekBudget) {
+                const hasShifts = getSelectedWeekShifts().length > 0;
+                currentProfile.weeklyBudgets[currentWeekKey] = {
+                    ...(currentProfile.weeklyBudgets[currentWeekKey] || {}),
+                    hours: hasShifts ? currentProfile.hours : GENERIC_PROFILE_SETTINGS.hours,
+                    hoursMode: hasShifts ? "shifts" : "manual"
+                };
+            }
+
+            applyLoadedProfileToUI();
+            if (!hasCurrentWeekBudget) setDefaultAllocations();
+            updateCalculations();
+            showCloudAlert("Typical New Zealand starting settings applied. You can personalize them any time.", "success");
         }
 
         function handleProfileSubmit(e) {
             e.preventDefault();
-            currentProfile.hourlyRate = parseFloat(document.getElementById('cfgHourlyRate').value) || 24.15;
+            const hourlyRate = Number(document.getElementById('cfgHourlyRate').value);
+            const typicalHours = Number(document.getElementById('cfgHours').value);
+            currentProfile.hourlyRate = Number.isFinite(hourlyRate) ? hourlyRate : GENERIC_PROFILE_SETTINGS.hourlyRate;
+            currentProfile.hours = Number.isFinite(typicalHours) ? typicalHours : GENERIC_PROFILE_SETTINGS.hours;
             currentProfile.taxCode = document.getElementById('cfgTaxCode').value;
             currentProfile.kiwiSaverRate = parseFloat(document.getElementById('cfgKiwiSaver').value) || 0;
             currentProfile.debtDefaultPct = (parseFloat(document.getElementById('cfgDebtPct').value) || 0) / 100;
             currentProfile.ietcEligible = document.getElementById('cfgIetc').checked;
+            currentProfile.settingsConfigured = true;
             currentProfile.breakRules = {
                 over4HoursMins: Math.max(0, parseFloat(document.getElementById('cfgBreakOver4').value) || 0),
                 over9HoursMins: Math.max(0, parseFloat(document.getElementById('cfgBreakOver9').value) || 0)
             };
 
+            const currentWeekKey = getWeekKey();
+            if (!currentProfile.weeklyBudgets?.[currentWeekKey] && getSelectedWeekShifts().length) {
+                currentProfile.weeklyBudgets[currentWeekKey] = { hoursMode: "shifts" };
+            } else if (!currentProfile.weeklyBudgets?.[currentWeekKey]) {
+                document.getElementById('hoursInput').value = currentProfile.hours;
+            }
+            isInitialSettingsSetup = false;
             toggleProfileModal();
             if (currentProfile.weeklyBudgets?.[getWeekKey()]?.hoursMode === "shifts") {
                 recalculateHoursFromShifts();
