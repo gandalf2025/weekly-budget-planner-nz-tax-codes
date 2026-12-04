@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NZ Pay & Weekly Budget Calculator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome for clean icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase Compat SDKs for Realtime Database sync -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <!-- Google Identity Services for optional live Google Calendar shift sync -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+        input[type="range"]::-moz-range-thumb {
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="h-full font-sans antialiased bg-slate-950 text-slate-100 flex flex-col min-h-screen">
+
+    <!-- Header Navigation -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50 backdrop-blur-md bg-opacity-90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2 bg-blue-600/20 text-blue-400 rounded-lg border border-blue-500/30">
+                        <i class="fa-solid fa-calculator text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg leading-tight text-white">NZ Pay & Budget Planner</h1>
+                        <p class="text-xs text-slate-400">Cloud Synced via Firebase (2026–27 NZ Tax Rules)</p>
+                    </div>
+                </div>
+
+                <!-- Username & Cloud Controls -->
+                <div class="flex items-center space-x-2">
+                    <div class="relative">
+                        <input type="text" id="usernameInput" value="denali" placeholder="Username (e.g. denali, alex99)"
+                            class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-blue-500 w-44 font-medium">
+                    </div>
+                    <button onclick="loadUserProfile()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center space-x-1">
+                        <i class="fa-solid fa-cloud-arrow-down"></i>
+                        <span>Sync</span>
+                    </button>
+                    <button onclick="registerNewUser()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center space-x-1">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Register</span>
+                    </button>
+                    <button onclick="saveUserProfile()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center space-x-1">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Save</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Cloud Alert Banner -->
+        <div id="cloudAlert" class="hidden">
+            <div id="cloudAlertBox" class="p-3 rounded-xl text-xs font-medium flex items-center justify-between gap-3">
+                <div class="flex items-center space-x-2">
+                    <i id="cloudAlertIcon" class="fa-solid fa-circle-info"></i>
+                    <span id="cloudAlertMsg">Status message</span>
+                </div>
+                <button onclick="dismissCloudAlert()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Top Grid: Hours & Tax Summary + Net Pay Hero -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Hours & Quick Controls Card -->
+            <div class="lg:col-span-4 bg-slate-900 rounded-2xl p-6 border border-slate-800 shadow-xl flex flex-col justify-between space-y-4">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-bold text-base text-slate-100">Step 1: Weekly Hours</h2>
+                        <span id="rateBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">$24.15 / hr</span>
+                    </div>
+
+                    <div>
+                        <label for="hoursInput" class="block text-xs text-slate-400 mb-1.5">Hours worked this week</label>
+                        <input type="number" id="hoursInput" value="28" min="0" max="100" step="0.5"
+                            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-lg font-bold text-white focus:outline-none focus:border-blue-500">
+                    </div>
+
+                    <div class="grid grid-cols-5 gap-1.5">
+                        <button onclick="setHours(15)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg text-xs font-medium">15h</button>
+                        <button onclick="setHours(20)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg text-xs font-medium">20h</button>
+                        <button onclick="setHours(28)" class="bg-blue-600/30 hover:bg-blue-600/40 border border-blue-500/40 text-blue-200 py-1.5 rounded-lg text-xs font-bold">28h</button>
+                        <button onclick="setHours(35)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg text-xs font-medium">35h</button>
+                        <button onclick="setHours(40)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg text-xs font-medium">40h</button>
+                    </div>
+
+                    <!-- Google Calendar Last-Week Shift Sync (Admin / denali) -->
+                    <div id="gcalShiftPanel" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center space-x-1.5 text-xs font-semibold text-blue-300">
+                                <i class="fa-brands fa-google"></i>
+                                <span>Last Week's Shifts (Google Calendar)</span>
+                            </div>
+                            <button onclick="syncLastWeekShiftsFromGoogle()" id="gcalSyncBtn" class="bg-blue-600/25 hover:bg-blue-600/40 border border-blue-500/40 text-blue-200 text-[11px] px-2.5 py-1 rounded-lg font-medium transition-colors flex items-center space-x-1">
+                                <i class="fa-solid fa-rotate"></i>
+                                <span>Sync Shifts</span>
+                            </button>
+                        </div>
+                        <p id="gcalShiftStatus" class="text-[11px] text-slate-400">
+                            Breaks auto-deducted: 0.5h unpaid if shift &gt; 4h, 1.0h (two 0.5h) unpaid if shift &gt; 9h.
+                        </p>
+                        <div id="lastWeekShiftsList" class="space-y-1 text-[11px] text-slate-300 max-h-32 overflow-y-auto">
+                            <!-- Populated with last week's shifts & break deductions -->
+                        </div>
+                        <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px]">
+                            <button onclick="toggleGcalConfigModal()" class="text-slate-400 hover:text-blue-400 underline">
+                                Google Client ID / Calendar Settings
+                            </button>
+                            <button onclick="toggleAddShiftModal()" class="text-blue-400 hover:underline font-medium">
+                                + Add Shift / Test Shift
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-800 pt-4 flex items-center justify-between text-xs text-slate-400">
+                    <span>Tax Code: <strong id="summaryTaxCode" class="text-slate-200">ME SL</strong></span>
+                    <span>KiwiSaver: <strong id="summaryKS" class="text-slate-200">10%</strong></span>
+                    <button onclick="toggleProfileModal()" class="text-blue-400 hover:underline text-xs">Edit Settings</button>
+                </div>
+            </div>
+
+            <!-- Net Pay Summary Hero Card -->
+            <div class="lg:col-span-8 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 rounded-2xl p-6 border border-slate-800 shadow-xl flex flex-col justify-between">
+                <div class="flex flex-wrap justify-between items-start gap-4 mb-4">
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Weekly Take-Home Pay</span>
+                        <div class="flex items-baseline space-x-2 mt-1">
+                            <h2 id="netPayDisplay" class="text-4xl sm:text-5xl font-extrabold text-emerald-400 tracking-tight">$0.00</h2>
+                            <span class="text-slate-400 text-sm">/ week net</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-400 block">Gross Earnings</span>
+                        <span id="grossPayDisplay" class="text-xl font-bold text-slate-200">$0.00</span>
+                    </div>
+                </div>
+
+                <!-- Deductions Progress Bar Breakdown -->
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs text-slate-400 font-medium">
+                        <span>Net Take-Home vs Deductions Breakdown</span>
+                        <span id="effectiveTaxRate">Effective tax rate: 0.0%</span>
+                    </div>
+                    <div class="h-3 w-full bg-slate-800 rounded-full overflow-hidden flex">
+                        <div id="barNet" class="bg-emerald-500 h-full transition-all duration-300" style="width: 70%" title="Net Pay"></div>
+                        <div id="barPAYE" class="bg-blue-500 h-full transition-all duration-300" style="width: 15%" title="PAYE Income Tax"></div>
+                        <div id="barSL" class="bg-purple-500 h-full transition-all duration-300" style="width: 5%" title="Student Loan"></div>
+                        <div id="barKS" class="bg-amber-500 h-full transition-all duration-300" style="width: 8%" title="KiwiSaver"></div>
+                        <div id="barACC" class="bg-rose-500 h-full transition-all duration-300" style="width: 2%" title="ACC Levy"></div>
+                    </div>
+                    <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs pt-1">
+                        <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span><span class="text-slate-300">Net:</span><span id="lblNet" class="text-slate-400">$0</span></div>
+                        <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span><span class="text-slate-300">PAYE:</span><span id="lblPAYE" class="text-slate-400">$0</span></div>
+                        <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block"></span><span class="text-slate-300">SL:</span><span id="lblSL" class="text-slate-400">$0</span></div>
+                        <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span><span class="text-slate-300">KiwiSaver:</span><span id="lblKS" class="text-slate-400">$0</span></div>
+                        <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span><span class="text-slate-300">ACC:</span><span id="lblACC" class="text-slate-400">$0</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEW: Calendar & Upcoming Expenses Section -->
+        <div class="bg-slate-900 rounded-2xl p-6 border border-slate-800 shadow-xl space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-800 pb-4">
+                <div>
+                    <h3 class="font-bold text-lg text-slate-100 flex items-center space-x-2">
+                        <i class="fa-solid fa-calendar-days text-rose-400"></i>
+                        <span>Upcoming Expenses & Goal Planner</span>
+                    </h3>
+                    <p class="text-xs text-slate-400">Add dates for big expenses (e.g. Xmas gifts, holiday, car rego) to auto-calculate weekly set-asides.</p>
+                </div>
+                <button onclick="toggleAddExpenseModal()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition-all flex items-center space-x-1">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Add Expense Goal</span>
+                </button>
+            </div>
+
+            <!-- Expense Goals Grid -->
+            <div id="calendarGoalsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Dynamically populated goal cards -->
+            </div>
+        </div>
+
+        <!-- Budget Allocation Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Category Sliders & Spending Controls -->
+            <div class="lg:col-span-8 bg-slate-900 rounded-2xl p-6 border border-slate-800 shadow-xl space-y-6">
+
+                <!-- Header & Presets -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-800 pb-4">
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-100">Step 2: Auto-Prioritized Budget Allocation</h3>
+                        <p class="text-xs text-slate-400">Essentials & Calendar Goals locked first → Debt (15% Net Default) → Flexible Funds</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="applyAutoPrioritization()" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-xs px-3 py-1.5 rounded-lg transition-all font-medium flex items-center space-x-1">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span>Auto-Prioritize</span>
+                        </button>
+                        <button onclick="applyMultiplierPresets()" class="bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-500/30 text-xs px-3 py-1.5 rounded-lg transition-all font-medium flex items-center space-x-1">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Scale Multipliers</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sliders List -->
+                <div class="space-y-5">
+
+                    <!-- Tier 1 Badge -->
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-rose-400 flex items-center space-x-2 pt-1">
+                        <i class="fa-solid fa-lock"></i>
+                        <span>Tier 1: Mandatory Essentials & Auto Calendar Set-Asides</span>
+                    </div>
+
+                    <!-- Rent & Housing -->
+                    <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-house text-blue-400 text-sm"></i>
+                                <label for="sliderRent" class="font-semibold text-slate-200 text-sm">Rent & Housing</label>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span class="text-xs text-slate-400">$</span>
+                                <input type="number" id="numRent" value="220" min="0" max="2000" step="5" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-right text-sm font-bold text-blue-400">
+                            </div>
+                        </div>
+                        <input type="range" id="sliderRent" value="220" min="0" max="600" step="5" class="w-full accent-blue-500 bg-slate-800 rounded-lg h-2">
+                    </div>
+
+                    <!-- Food & Groceries -->
+                    <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-utensils text-emerald-400 text-sm"></i>
+                                <label for="sliderFood" class="font-semibold text-slate-200 text-sm">Food & Groceries</label>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span class="text-xs text-slate-400">$</span>
+                                <input type="number" id="numFood" value="50" min="0" max="1000" step="5" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-right text-sm font-bold text-emerald-400">
+                            </div>
+                        </div>
+                        <input type="range" id="sliderFood" value="50" min="0" max="300" step="5" class="w-full accent-emerald-500 bg-slate-800 rounded-lg h-2">
+                    </div>
+
+                    <!-- Calendar Goals Total Auto-Allocation -->
+                    <div class="bg-rose-950/20 p-4 rounded-xl border border-rose-500/30">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-calendar-check text-rose-400 text-sm"></i>
+                                <div>
+                                    <label for="sliderCalendarGoals" class="font-semibold text-rose-300 text-sm block">Calendar Goals Total Weekly Set-Aside</label>
+                                    <span class="text-[11px] text-slate-400" id="calendarGoalsSubtext">Calculated from calendar items</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span class="text-xs text-slate-400">$</span>
+                                <input type="number" id="numCalendarGoals" value="175" min="0" max="1000" step="5" readonly class="w-20 bg-slate-900/80 border border-rose-500/40 rounded px-2 py-1 text-right text-sm font-bold text-rose-400">
+                            </div>
+                        </div>
+                        <input type="range" id="sliderCalendarGoals" value="175" min="0" max="500" step="5" disabled class="w-full accent-rose-500 bg-slate-800 rounded-lg h-2 opacity-75">
+                    </div>
+
+                    <!-- Tier 2 Badge -->
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-purple-400 flex items-center space-x-2 pt-2">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Tier 2: High-Priority Debt Repayment (Default: 15% Net Pay)</span>
+                    </div>
+
+                    <!-- Debt Repayments -->
+                    <div class="bg-purple-950/20 p-4 rounded-xl border border-purple-500/30">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-credit-card text-purple-400 text-sm"></i>
+                                <div>
+                                    <label for="sliderDebt" class="font-semibold text-purple-200 text-sm block">Debt Repayment Target</label>
+                                    <span class="text-[11px] text-slate-400" id="debtPctLabel">15% of net income default</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span class="text-xs text-slate-400">$</span>
+                                <input type="number" id="numDebt" value="72.59" min="0" max="1000" step="1" class="w-20 bg-slate-900 border border-purple-500/40 rounded px-2 py-1 text-right text-sm font-bold text-purple-400">
+                            </div>
+                        </div>
+                        <input type="range" id="sliderDebt" value="72.59" min="0" max="400" step="1" class="w-full accent-purple-500 bg-slate-800 rounded-lg h-2">
+                    </div>
+
+                    <!-- Tier 3 Badge -->
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 flex items-center space-x-2 pt-2">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>Tier 3: Flexible & Discretionary Allocations</span>
+                    </div>
+
+                    <!-- Fun & Personal -->
+                    <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-gamepad text-amber-400 text-sm"></i>
+                                <label for="sliderFun" class="font-semibold text-slate-200 text-sm">Fun & Entertainment</label>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span class="text-xs text-slate-400">$</span>
+                                <input type="number" id="numFun" value="0" min="0" max="1000" step="5" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-right text-sm font-bold text-amber-400">
+                            </div>
+                        </div>
+                        <input type="range" id="sliderFun" value="0" min="0" max="300" step="5" class="w-full accent-amber-500 bg-slate-800 rounded-lg h-2">
+                    </div>
+
+                    <!-- Savings & Investments -->
+                    <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-piggy-bank text-teal-400 text-sm"></i>
+                                <label for="sliderSave" class="font-semibold text-slate-200 text-sm">Extra Savings & Holiday</label>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span class="text-xs text-slate-400">$</span>
+                                <input type="number" id="numSave" value="0" min="0" max="1000" step="5" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-right text-sm font-bold text-teal-400">
+                            </div>
+                        </div>
+                        <input type="range" id="sliderSave" value="0" min="0" max="300" step="5" class="w-full accent-teal-500 bg-slate-800 rounded-lg h-2">
+                    </div>
+
+                    <!-- Anything Else -->
+                    <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-asterisk text-sky-400 text-sm"></i>
+                                <label for="sliderOther" class="font-semibold text-slate-200 text-sm">Anything Else / Misc</label>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span class="text-xs text-slate-400">$</span>
+                                <input type="number" id="numOther" value="0" min="0" max="1000" step="5" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-right text-sm font-bold text-sky-400">
+                            </div>
+                        </div>
+                        <input type="range" id="sliderOther" value="0" min="0" max="300" step="5" class="w-full accent-sky-500 bg-slate-800 rounded-lg h-2">
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Budget Summary & Balance Status -->
+            <div class="lg:col-span-4 space-y-6">
+
+                <!-- Unallocated / Remaining Buffer Card -->
+                <div id="unallocatedCard" class="bg-slate-900 rounded-2xl p-6 border border-slate-800 shadow-xl transition-all">
+                    <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Remaining Weekly Buffer</span>
+                    <div class="mt-2">
+                        <div id="unallocatedDisplay" class="text-3xl sm:text-4xl font-extrabold text-blue-400">$0.00</div>
+                        <p id="unallocatedStatusText" class="text-xs text-slate-400 mt-2">Calculating weekly balance...</p>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-slate-800 space-y-2 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Hours & Rate:</span>
+                            <span class="text-slate-200 font-medium"><span id="tblHours">28</span>h @ $<span id="tblRate">24.15</span></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Gross Pay:</span>
+                            <span id="tblGross" class="text-slate-200 font-semibold">$676.20</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">PAYE (<span id="tblTaxCode">ME SL</span>):</span>
+                            <span id="tblPAYE" class="text-blue-400 font-medium">-$0.00</span>
+                        </div>
+                        <div id="ietcRow" class="flex justify-between text-emerald-400/90">
+                            <span>IETC Credit Included:</span>
+                            <span>Up to $10.00/wk</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Student Loan (12% > $464):</span>
+                            <span id="tblSL" class="text-purple-400 font-medium">-$0.00</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">KiwiSaver (<span id="tblKS">10</span>%):</span>
+                            <span id="tblKSVal" class="text-amber-400 font-medium">-$0.00</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">ACC Levy (1.75%):</span>
+                            <span id="tblACC" class="text-rose-400 font-medium">-$0.00</span>
+                        </div>
+                        <div class="flex justify-between pt-2 border-t border-slate-800 text-sm font-bold">
+                            <span class="text-emerald-400">Net Take-Home:</span>
+                            <span id="tblNet" class="text-emerald-400">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Budget Actions Card -->
+                <div class="bg-slate-900 rounded-2xl p-6 border border-slate-800 shadow-xl space-y-3">
+                    <h4 class="font-bold text-sm text-slate-200">Quick Budget Actions</h4>
+                    <button onclick="applyAutoPrioritization()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs py-2.5 px-4 rounded-xl font-semibold transition-colors">
+                        Apply Auto-Prioritization (15% Debt Default)
+                    </button>
+                    <button onclick="resetToBaseline()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs py-2.5 px-4 rounded-xl font-medium transition-colors">
+                        Reset to 28h Baseline
+                    </button>
+                    <button onclick="clearAllSliders()" class="w-full bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-400 text-xs py-2.5 px-4 rounded-xl font-medium transition-colors">
+                        Clear Sliders
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal: Edit Pay & Tax Profile Settings -->
+    <div id="profileModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="toggleProfileModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <h3 class="text-xl font-bold text-slate-100 mb-1 flex items-center space-x-2">
+                <i class="fa-solid fa-sliders text-blue-400"></i>
+                <span>Pay & Tax Settings</span>
+            </h3>
+            <p class="text-xs text-slate-400 mb-5">Configure hourly pay rate, NZ tax code, KiwiSaver, and default debt priority.</p>
+
+            <form id="profileForm" onsubmit="handleProfileSubmit(event)" class="space-y-4 text-xs">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Hourly Rate ($ NZD)</label>
+                        <input type="number" id="cfgHourlyRate" step="0.05" min="0" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Tax Code</label>
+                        <select id="cfgTaxCode" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
+                            <option value="ME SL">ME SL</option>
+                            <option value="ME">ME</option>
+                            <option value="M SL">M SL</option>
+                            <option value="M">M</option>
+                            <option value="S SL">S SL</option>
+                            <option value="S">S</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">KiwiSaver (%)</label>
+                        <select id="cfgKiwiSaver" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
+                            <option value="0.10">10%</option>
+                            <option value="0.08">8%</option>
+                            <option value="0.06">6%</option>
+                            <option value="0.04">4%</option>
+                            <option value="0.03">3%</option>
+                            <option value="0">0%</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Default Debt % of Net</label>
+                        <input type="number" id="cfgDebtPct" step="1" min="0" max="100" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-2 pt-1">
+                    <input type="checkbox" id="cfgIetc" class="rounded bg-slate-950 border-slate-700 text-blue-500">
+                    <label for="cfgIetc" class="text-slate-300">Apply IETC relief (up to $10/wk for eligible ME codes)</label>
+                </div>
+
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
+                    <div class="font-semibold text-slate-200">Unpaid Shift Break Rules (Saved to Profile)</div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-slate-400 mb-1">&gt; 4h Shift Break (mins)</label>
+                            <input type="number" id="cfgBreakOver4" min="0" max="120" step="5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-100">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">&gt; 9h Shift Break (mins)</label>
+                            <input type="number" id="cfgBreakOver9" min="0" max="180" step="5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-100">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t border-slate-800">
+                    <button type="button" onclick="toggleAddExpenseModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 font-semibold text-white">Save Expense Goal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-emerald-600 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl transition-all duration-300 opacity-0 transform translate-y-4 pointer-events-none z-50 flex items-center space-x-2">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toastMsg">Settings Saved Successfully!</span>
+    </div>
+
+    <!-- Modal: Google Calendar OAuth Client Settings -->
+    <div id="gcalConfigModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="toggleGcalConfigModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="text-lg font-bold text-slate-100 mb-1 flex items-center space-x-2">
+                <i class="fa-brands fa-google text-blue-400"></i>
+                <span>Google Calendar Shift Sync Setup</span>
+            </h3>
+            <p class="text-xs text-slate-400 mb-4">
+                Enter your Google Cloud OAuth Client ID and calendar ID to pull last week's shifts automatically for <strong class="text-slate-200">denali</strong>.
+            </p>
+            <form onsubmit="handleGcalConfigSubmit(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Google OAuth Client ID</label>
+                    <input type="text" id="gcalClientIdInput" placeholder="xxxx.apps.googleusercontent.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Calendar ID (default: primary)</label>
+                    <input type="text" id="gcalCalendarIdInput" placeholder="primary" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
+                </div>
+                <div class="flex justify-end space-x-2 pt-3 border-t border-slate-800">
+                    <button type="button" onclick="toggleGcalConfigModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 font-semibold text-white">Save Calendar Config</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Add Shift to Last Week's Log -->
+    <div id="addShiftModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="toggleAddShiftModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="text-lg font-bold text-slate-100 mb-1 flex items-center space-x-2">
+                <i class="fa-solid fa-briefcase text-blue-400"></i>
+                <span>Log Shift (Auto Break Deduction)</span>
+            </h3>
+            <p class="text-xs text-slate-400 mb-4">
+                Enter shift start & end times; unpaid breaks are deducted automatically (&gt;4h = 30m, &gt;9h = 60m).
+            </p>
+            <form onsubmit="handleAddShiftSubmit(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Shift Label</label>
+                    <input type="text" id="shiftLabelInput" placeholder="e.g. Friday Shift" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Date</label>
+                        <input type="date" id="shiftDateInput" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-slate-100">
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Start</label>
+                        <input type="time" id="shiftStartInput" value="08:00" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-slate-100">
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">End</label>
+                        <input type="time" id="shiftEndInput" value="18:00" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-slate-100">
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-2 pt-3 border-t border-slate-800">
+                    <button type="button" onclick="toggleAddShiftModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 font-semibold text-white">Add & Recalculate</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application Script Logic -->
+    <script>
+        // --- 1. FIREBASE INITIALIZATION ---
+        const firebaseConfig = {
+            databaseURL: "https://user-ids-for-budget-planner-default-rtdb.firebaseio.com"
+        };
+        let db = null;
+        try {
+            if (typeof firebase !== "undefined") {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+                db = firebase.database();
+            } else {
+                console.warn("Firebase SDK not loaded; running in offline/local preview mode.");
+            }
+        } catch (err) {
+            console.warn("Firebase initialization skipped:", err.message);
+        }
+
+        // Admin profile pre-saved defaults
+        const defaultDueDate = new Date();
+        defaultDueDate.setDate(defaultDueDate.getDate() + 14); // 2 weeks out
+
+        const ADMIN_PROFILE = {
+            username: "denali",
+            hourlyRate: 24.15,
+            taxCode: "ME SL",
+            kiwiSaverRate: 0.10,
+            accRate: 0.0175,
+            ietcEligible: true,
+            hours: 28,
+            debtDefaultPct: 0.15, // 15% debt priority default
+            breakRules: {
+                over4HoursMins: 30, // 0.5 hr unpaid break for any shift > 4 hours
+                over9HoursMins: 60  // two 0.5 hr (1.0 hr) unpaid breaks for any shift > 9 hours
+            },
+            googleCalendar: {
+                clientId: "",
+                calendarId: "primary",
+                lastSyncedAt: null,
+                lastWeekShifts: []
+            },
+            calendarExpenses: [
+        // --- SHIFT BREAK RULES & GOOGLE CALENDAR LAST-WEEK SYNC ---
+        function calculateShiftPaidHours(rawHours, breakRules = currentProfile.breakRules) {
+            const safeRaw = Math.max(0, Number(rawHours) || 0);
+            if (safeRaw <= 0) {
+                return { rawHours: 0, breakMinutes: 0, breakHours: 0, paidHours: 0 };
+            }
+
+            const over4Mins = Number(breakRules?.over4HoursMins ?? 30);
+            const over9Mins = Number(breakRules?.over9HoursMins ?? 60);
+
+            // Any shift > 9 hours gets two half-hour unpaid breaks (60m default);
+            // any shift > 4 hours gets one half-hour unpaid break (30m default).
+            let breakMinutes = 0;
+            if (safeRaw > 9) {
+                breakMinutes = over9Mins;
+            } else if (safeRaw > 4) {
+                breakMinutes = over4Mins;
+            }
+
+            const breakHours = breakMinutes / 60;
+            const paidHours = Math.max(0, Math.round((safeRaw - breakHours) * 100) / 100);
+
+            return {
+                rawHours: Math.round(safeRaw * 100) / 100,
+                breakMinutes,
+                breakHours,
+                paidHours
+            };
+        }
+
+        function getLastWeekDateRange() {
+            // Monday-to-Sunday window for the previous calendar week
+            const now = new Date();
+            const dayOfWeek = now.getDay(); // 0 = Sun, 1 = Mon...
+            const diffToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+
+            const thisMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday);
+            const lastMonday = new Date(thisMonday);
+            lastMonday.setDate(thisMonday.getDate() - 7);
+            lastMonday.setHours(0, 0, 0, 0);
+
+            const lastSundayEnd = new Date(thisMonday);
+            lastSundayEnd.setMilliseconds(-1);
+
+            return {
+                startIso: lastMonday.toISOString(),
+                endIso: lastSundayEnd.toISOString(),
+                label: `${lastMonday.toLocaleDateString('en-NZ', { month: 'short', day: 'numeric' })} – ${lastSundayEnd.toLocaleDateString('en-NZ', { month: 'short', day: 'numeric' })}`
+            };
+        }
+
+        function renderLastWeekShifts() {
+            const listEl = document.getElementById('lastWeekShiftsList');
+            const statusEl = document.getElementById('gcalShiftStatus');
+            const panelEl = document.getElementById('gcalShiftPanel');
+            if (!listEl || !statusEl || !panelEl) return;
+
+            const activeUser = (currentProfile.username || document.getElementById('usernameInput').value || "").trim().toLowerCase();
+            if (activeUser !== "denali") {
+                panelEl.classList.add("hidden");
+                return;
+            }
+            panelEl.classList.remove("hidden");
+
+            const shifts = currentProfile.googleCalendar?.lastWeekShifts || [];
+            const range = getLastWeekDateRange();
+
+            if (!shifts.length) {
+                statusEl.innerText = `Last week (${range.label}): No synced shifts yet. Click Sync Shifts or + Add Shift.`;
+                listEl.innerHTML = `<div class="text-slate-500 italic">Manual hours: ${currentProfile.hours}h (breaks auto-apply when shifts are synced).</div>`;
+                return;
+            }
+
+            let totalRaw = 0;
+            let totalPaid = 0;
+            listEl.innerHTML = "";
+
+            shifts.forEach((s, idx) => {
+                const calc = calculateShiftPaidHours(s.rawHours, currentProfile.breakRules);
+                totalRaw += calc.rawHours;
+                totalPaid += calc.paidHours;
+
+                const row = document.createElement('div');
+                row.className = "flex items-center justify-between bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-slate-800/80";
+                row.innerHTML = `
+                    <div class="truncate pr-2">
+                        <span class="font-semibold text-slate-200">${s.title || "Shift"}</span>
+                        <span class="text-slate-400">(${calc.rawHours}h raw${calc.breakMinutes > 0 ? ` − ${calc.breakMinutes}m break` : ""})</span>
+                    </div>
+                    <div class="flex items-center space-x-2 shrink-0">
+                        <span class="font-bold text-emerald-400">${calc.paidHours}h</span>
+                        <button onclick="removeLastWeekShift(${idx})" class="text-slate-500 hover:text-rose-400" title="Remove shift">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+
+            const syncedText = currentProfile.googleCalendar?.lastSyncedAt
+                ? `Synced ${new Date(currentProfile.googleCalendar.lastSyncedAt).toLocaleDateString('en-NZ', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`
+                : `Window: ${range.label}`;
+            statusEl.innerText = `${syncedText} • ${totalRaw.toFixed(1)}h raw → ${totalPaid.toFixed(2)}h paid after breaks.`;
+        }
+
+        function removeLastWeekShift(index) {
+            const shifts = currentProfile.googleCalendar?.lastWeekShifts || [];
+            shifts.splice(index, 1);
+            recalculateHoursFromShifts();
+        }
+
+        function recalculateHoursFromShifts() {
+            const shifts = currentProfile.googleCalendar?.lastWeekShifts || [];
+            const totalPaid = shifts.reduce((sum, s) => {
+                return sum + calculateShiftPaidHours(s.rawHours, currentProfile.breakRules).paidHours;
+            }, 0);
+
+            const roundedPaid = Math.round(totalPaid * 100) / 100;
+            document.getElementById('hoursInput').value = roundedPaid;
+            currentProfile.hours = roundedPaid;
+            updateCalculations();
+            saveUserProfile(true);
+        }
+
+        function syncLastWeekShiftsFromGoogle() {
+            const activeUser = (currentProfile.username || document.getElementById('usernameInput').value || "").trim().toLowerCase();
+            if (activeUser !== "denali") {
+                showCloudAlert("Google Calendar shift sync is configured exclusively for user 'denali'.", "warning");
+                return;
+            }
+
+            const clientId = (currentProfile.googleCalendar?.clientId || "").trim();
+            const calendarId = encodeURIComponent((currentProfile.googleCalendar?.calendarId || "primary").trim() || "primary");
+
+            if (!clientId || typeof google === "undefined" || !google.accounts?.oauth2) {
+                showCloudAlert("Add your Google OAuth Client ID in 'Google Client ID / Calendar Settings' (or use '+ Add Shift') to fetch last week's calendar events.", "warning");
+                renderLastWeekShifts();
+                return;
+            }
+
+            const tokenClient = google.accounts.oauth2.initTokenClient({
+                client_id: clientId,
+                scope: "https://www.googleapis.com/auth/calendar.readonly",
+                callback: async (tokenResponse) => {
+                    if (tokenResponse.error || !tokenResponse.access_token) {
+                        showCloudAlert("Google Calendar authorization failed: " + (tokenResponse.error || "No access token"), "error");
+                        return;
+                    }
+
+                    try {
+                        const range = getLastWeekDateRange();
+                        const url = `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events?singleEvents=true&orderBy=startTime&timeMin=${encodeURIComponent(range.startIso)}&timeMax=${encodeURIComponent(range.endIso)}`;
+                        const res = await fetch(url, {
+                            headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
+                        });
+                        if (!res.ok) {
+                            throw new Error(`Google Calendar API returned ${res.status}`);
+                        }
+                        const json = await res.json();
+                        const events = Array.isArray(json.items) ? json.items : [];
+
+                        const parsedShifts = events
+                            .filter(ev => ev.start?.dateTime && ev.end?.dateTime)
+                            .map(ev => {
+                                const startMs = new Date(ev.start.dateTime).getTime();
+                                const endMs = new Date(ev.end.dateTime).getTime();
+                                const rawHours = Math.max(0, (endMs - startMs) / (1000 * 60 * 60));
+                                return {
+                                    id: ev.id || ("gcal_" + Math.random().toString(36).slice(2)),
+                                    title: ev.summary || "Work Shift",
+                                    date: ev.start.dateTime.split("T")[0],
+                                    rawHours: Math.round(rawHours * 100) / 100
+                                };
+                            });
+
+                        currentProfile.googleCalendar = {
+                            ...(currentProfile.googleCalendar || {}),
+                            lastSyncedAt: new Date().toISOString(),
+                            lastWeekShifts: parsedShifts
+                        };
+
+                        recalculateHoursFromShifts();
+                        showCloudAlert(`Synced ${parsedShifts.length} shift(s) from Google Calendar for last week!`, "success");
+                    } catch (err) {
+                        showCloudAlert("Failed to fetch Google Calendar shifts: " + err.message, "error");
+                    }
+                }
+            });
+
+            tokenClient.requestAccessToken({ prompt: "" });
+        }
+
+        function toggleGcalConfigModal() {
+            const modal = document.getElementById('gcalConfigModal');
+            if (modal.classList.contains('hidden')) {
+                document.getElementById('gcalClientIdInput').value = currentProfile.googleCalendar?.clientId || "";
+                document.getElementById('gcalCalendarIdInput').value = currentProfile.googleCalendar?.calendarId || "primary";
+            }
+            modal.classList.toggle('hidden');
+        }
+
+        function handleGcalConfigSubmit(e) {
+            e.preventDefault();
+            currentProfile.googleCalendar = {
+                ...(currentProfile.googleCalendar || {}),
+                clientId: document.getElementById('gcalClientIdInput').value.trim(),
+                calendarId: (document.getElementById('gcalCalendarIdInput').value || "primary").trim()
+            };
+            toggleGcalConfigModal();
+            saveUserProfile();
+            renderLastWeekShifts();
+        }
+
+        function toggleAddShiftModal() {
+            const modal = document.getElementById('addShiftModal');
+            if (modal.classList.contains('hidden') && !document.getElementById('shiftDateInput').value) {
+                const range = getLastWeekDateRange();
+                document.getElementById('shiftDateInput').value = range.startIso.split("T")[0];
+            }
+            modal.classList.toggle('hidden');
+        }
+
+        function handleAddShiftSubmit(e) {
+            e.preventDefault();
+            const title = (document.getElementById('shiftLabelInput').value || "Shift").trim();
+            const date = document.getElementById('shiftDateInput').value;
+            const startStr = document.getElementById('shiftStartInput').value;
+            const endStr = document.getElementById('shiftEndInput').value;
+
+            const [sh, sm] = startStr.split(":").map(Number);
+            const [eh, em] = endStr.split(":").map(Number);
+            let diffHours = (eh + em / 60) - (sh + sm / 60);
+            if (diffHours < 0) diffHours += 24;
+
+            if (diffHours <= 0) {
+                showCloudAlert("Shift end time must be after start time.", "error");
+                return;
+            }
+
+            if (!currentProfile.googleCalendar) {
+                currentProfile.googleCalendar = { clientId: "", calendarId: "primary", lastSyncedAt: null, lastWeekShifts: [] };
+            }
+            if (!Array.isArray(currentProfile.googleCalendar.lastWeekShifts)) {
+                currentProfile.googleCalendar.lastWeekShifts = [];
+            }
+
+            currentProfile.googleCalendar.lastWeekShifts.push({
+                id: "shift_" + Date.now(),
+                title,
+                date,
+                rawHours: Math.round(diffHours * 100) / 100
+            });
+
+            toggleAddShiftModal();
+            document.getElementById('shiftLabelInput').value = "";
+            recalculateHoursFromShifts();
+            showCloudAlert(`Added '${title}' (${diffHours.toFixed(2)}h raw) with automatic break deduction.`, "success");
+        }
+
+        // --- UPDATED CALCULATIONS WITH CALENDAR & PRIORITY RULES ---
+        function updateCalculations() {
+            renderLastWeekShifts();
+            const hours = parseFloat(document.getElementById('hoursInput').value) || 0;
+            const grossPay = hours * currentProfile.hourlyRate;
+            const paye = calculateWeeklyPAYE(grossPay, currentProfile.taxCode, currentProfile.ietcEligible).weeklyPAYE;
+            const sl = calculateStudentLoan(grossPay, currentProfile.taxCode);
+            const ks = Math.round(grossPay * currentProfile.kiwiSaverRate * 100) / 100;
+            const acc = Math.round(grossPay * currentProfile.accRate * 100) / 100;
+            const netPay = Math.max(0, grossPay - (paye + sl + ks + acc));
+
+            // Tier 1: Fixed Rent ($220) + Food ($50) + Calendar Set-Asides
+            const rent = 220;
+            const food = 50;
+            const calendarWeekly = renderCalendarExpenses();
+            const tier1Total = rent + food + calendarWeekly;
+
+            // Tier 2: Debt (Default 15% of Net Pay)
+            const debtPct = currentProfile.debtDefaultPct || 0.15;
+            const debtTarget = Math.round(netPay * debtPct * 100) / 100;
+
+            // Remaining buffer for Tier 3 flexible options
+            let remaining = Math.max(0, netPay - tier1Total - debtTarget);
+            const fun = Math.round((remaining * 0.40) * 100) / 100;
+            const save = Math.round((remaining * 0.40) * 100) / 100;
+            const other = Math.round((remaining * 0.20) * 100) / 100;
+
+            document.getElementById('sliderRent').value = rent;
+            document.getElementById('sliderFood').value = food;
+            document.getElementById('sliderDebt').value = debtTarget;
+            document.getElementById('sliderFun').value = fun;
+            document.getElementById('sliderSave').value = save;
+            document.getElementById('sliderOther').value = other;
+
+            updateCalculations();
+            showCloudAlert("Auto-prioritization applied: Rent + Food + Calendar Goals → 15% Debt → Flexible Funds", "success");
+        }
+
+        // --- UPDATED CALCULATIONS WITH CALENDAR & PRIORITY RULES ---
+        function updateCalculations() {
+            const hours = parseFloat(document.getElementById('hoursInput').value) || 0;
+            currentProfile.hours = hours;
+
+            const grossPay = hours * currentProfile.hourlyRate;
+            const payeResult = calculateWeeklyPAYE(grossPay, currentProfile.taxCode, currentProfile.ietcEligible);
+            const paye = payeResult.weeklyPAYE;
+            const sl = calculateStudentLoan(grossPay, currentProfile.taxCode);
+            const ks = Math.round(grossPay * currentProfile.kiwiSaverRate * 100) / 100;
+            const acc = Math.round(grossPay * currentProfile.accRate * 100) / 100;
+
+            const totalDeductions = paye + sl + ks + acc;
+            const netPay = Math.max(0, grossPay - totalDeductions);
+
+            const calendarWeekly = renderCalendarExpenses();
+
+            const rent = parseFloat(document.getElementById('sliderRent').value) || 0;
+            const food = parseFloat(document.getElementById('sliderFood').value) || 0;
+            const debt = parseFloat(document.getElementById('sliderDebt').value) || 0;
+            const fun = parseFloat(document.getElementById('sliderFun').value) || 0;
+            const save = parseFloat(document.getElementById('sliderSave').value) || 0;
+            const other = parseFloat(document.getElementById('sliderOther').value) || 0;
+
+            document.getElementById('numRent').value = rent;
+            document.getElementById('numFood').value = food;
+            document.getElementById('numDebt').value = debt;
+            document.getElementById('numFun').value = fun;
+            document.getElementById('numSave').value = save;
+            document.getElementById('numOther').value = other;
+
+            const totalAllocated = rent + food + calendarWeekly + debt + fun + save + other;
+            const unallocated = netPay - totalAllocated;
+
+            currentProfile.sliders = { rent, food, debt, fun, save, other };
+
+            document.getElementById('netPayDisplay').innerText = `$${netPay.toFixed(2)}`;
+            document.getElementById('grossPayDisplay').innerText = `$${grossPay.toFixed(2)}`;
+
+            const pctNet = grossPay > 0 ? (netPay / grossPay) * 100 : 0;
+            const pctPAYE = grossPay > 0 ? (paye / grossPay) * 100 : 0;
+            const pctSL = grossPay > 0 ? (sl / grossPay) * 100 : 0;
+            const pctKS = grossPay > 0 ? (ks / grossPay) * 100 : 0;
+            const pctACC = grossPay > 0 ? (acc / grossPay) * 100 : 0;
+
+            document.getElementById('barNet').style.width = `${pctNet}%`;
+            document.getElementById('barPAYE').style.width = `${pctPAYE}%`;
+            document.getElementById('barSL').style.width = `${pctSL}%`;
+            document.getElementById('barKS').style.width = `${pctKS}%`;
+            document.getElementById('barACC').style.width = `${pctACC}%`;
+
+            document.getElementById('lblNet').innerText = `$${netPay.toFixed(2)}`;
+            document.getElementById('lblPAYE').innerText = `$${paye.toFixed(2)}`;
+            document.getElementById('lblSL').innerText = `$${sl.toFixed(2)}`;
+            document.getElementById('lblKS').innerText = `$${ks.toFixed(2)}`;
+            document.getElementById('lblACC').innerText = `$${acc.toFixed(2)}`;
+
+            const effTax = grossPay > 0 ? ((totalDeductions / grossPay) * 100).toFixed(1) : "0.0";
+            document.getElementById('effectiveTaxRate').innerText = `Effective deductions rate: ${effTax}%`;
+
+            document.getElementById('debtPctLabel').innerText = `Current debt: $${debt.toFixed(2)} (${netPay > 0 ? ((debt / netPay) * 100).toFixed(1) : 0}% of net)`;
+
+            document.getElementById('tblHours').innerText = hours;
+            document.getElementById('tblRate').innerText = currentProfile.hourlyRate.toFixed(2);
+            document.getElementById('tblGross').innerText = `$${grossPay.toFixed(2)}`;
+            document.getElementById('tblTaxCode').innerText = currentProfile.taxCode;
+            document.getElementById('tblPAYE').innerText = `-$${paye.toFixed(2)}`;
+            document.getElementById('tblSL').innerText = `-$${sl.toFixed(2)}`;
+            document.getElementById('tblKS').innerText = `${(currentProfile.kiwiSaverRate * 100).toFixed(0)}`;
+            document.getElementById('tblKSVal').innerText = `-$${ks.toFixed(2)}`;
+            document.getElementById('tblACC').innerText = `-$${acc.toFixed(2)}`;
+            document.getElementById('tblNet').innerText = `$${netPay.toFixed(2)}`;
+
+            const ietcRow = document.getElementById('ietcRow');
+            if (payeResult.hasIetc) {
+                ietcRow.classList.remove('hidden');
+            } else {
+                ietcRow.classList.add('hidden');
+            }
+
+            const unallocatedDisplay = document.getElementById('unallocatedDisplay');
+            const unallocatedCard = document.getElementById('unallocatedCard');
+            const unallocatedStatusText = document.getElementById('unallocatedStatusText');
+
+            unallocatedDisplay.innerText = `$${unallocated.toFixed(2)}`;
+
+            if (unallocated >= 0) {
+                unallocatedDisplay.className = "text-3xl sm:text-4xl font-extrabold text-blue-400";
+                unallocatedCard.className = "bg-slate-900 rounded-2xl p-6 border border-slate-800 shadow-xl transition-all";
+                unallocatedStatusText.innerText = "All spending allocations & calendar goals fit comfortably inside your take-home pay.";
+                unallocatedStatusText.className = "text-xs text-slate-400 mt-2";
+            } else {
+                unallocatedDisplay.className = "text-3xl sm:text-4xl font-extrabold text-rose-500";
+                unallocatedCard.className = "bg-slate-900 rounded-2xl p-6 border border-rose-500/40 shadow-xl transition-all";
+                unallocatedStatusText.innerText = "Warning: Spending allocations & calendar goals exceed your weekly net pay!";
+                unallocatedStatusText.className = "text-xs text-rose-400 font-semibold mt-2";
+            }
+
+            document.getElementById('summaryTaxCode').innerText = currentProfile.taxCode;
+            document.getElementById('summaryKS').innerText = `${(currentProfile.kiwiSaverRate * 100).toFixed(0)}%`;
+            document.getElementById('rateBadge').innerText = `$${currentProfile.hourlyRate.toFixed(2)} / hr`;
+        }
+
+        // --- 4. CLOUD SYNC & DATABASE OPERATIONS ---
+        function loadUserProfile(targetUsername = null) {
+            const rawUser = targetUsername || document.getElementById('usernameInput').value;
+            const check = isValidUsername(rawUser);
+
+            if (!check.valid) {
+                showCloudAlert(check.msg, "error");
+                return;
+            }
+
+            const username = check.clean;
+            document.getElementById('usernameInput').value = username;
+
+            if (!db) {
+                applyLoadedProfileToUI();
+                showCloudAlert(`Preview mode: loaded local profile '${username}' (Firebase SDK unavailable in sandbox).`, "warning");
+                return;
+            }
+
+            db.ref('users/' + username).once('value').then((snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    currentProfile = data;
+                    currentProfile.username = username;
+                    applyLoadedProfileToUI();
+                    showCloudAlert(`Profile '${username}' synced from Firebase!`, "success");
+                } else if (username === "denali") {
+                    // Seed admin denali if missing
+                    currentProfile = { ...ADMIN_PROFILE };
+                    saveUserProfile(true);
+                    showCloudAlert("Admin profile 'denali' initialized and saved to cloud!", "success");
+                } else {
+                    showCloudAlert(`User '${username}' does not exist in Firebase yet. Click 'Register' or 'Save' to create it.`, "warning");
+                }
+            }).catch(err => {
+                showCloudAlert("Firebase Read Error: " + err.message, "error");
+            });
+        }
+
+        function registerNewUser() {
+            const rawUser = document.getElementById('usernameInput').value;
+            const check = isValidUsername(rawUser);
+
+            if (!check.valid) {
+                showCloudAlert(check.msg, "error");
+                return;
+            }
+
+            const username = check.clean;
+            if (!db) {
+                currentProfile.username = username;
+                showCloudAlert(`Preview mode: '${username}' validated (connects to Firebase when hosted).`, "info");
+                return;
+            }
+
+            db.ref('users/' + username).once('value').then((snapshot) => {
+                if (snapshot.exists()) {
+                    showCloudAlert(`Username '${username}' is already taken! Pick another username with a number (e.g. ${username}1).`, "error");
+                } else {
+                    currentProfile.username = username;
+                    saveUserProfile();
+                }
+            });
+        }
+
+        function saveUserProfile(silent = false) {
+            const check = isValidUsername(currentProfile.username || document.getElementById('usernameInput').value);
+            if (!check.valid) {
+                showCloudAlert(check.msg, "error");
+                return;
+            }
+
+            const username = check.clean;
+            currentProfile.username = username;
+            currentProfile.updatedAt = new Date().toISOString();
+
+            if (!db) {
+                if (!silent) {
+                    showCloudAlert(`Preview mode: changes for '${username}' active locally (Firebase syncs when hosted).`, "warning");
+                }
+                return;
+            }
+
+            db.ref('users/' + username).set(currentProfile, (error) => {
+                if (error) {
+                    showCloudAlert("Cloud Save Failed: " + error.message, "error");
+                } else if (!silent) {
+                    showCloudAlert(`Profile '${username}' saved to Firebase database!`, "success");
+                }
+            });
+        }
+
+        function applyLoadedProfileToUI() {
+            document.getElementById('hoursInput').value = currentProfile.hours ?? 28;
+            if (currentProfile.sliders) {
+                document.getElementById('sliderRent').value = currentProfile.sliders.rent ?? 220;
+                document.getElementById('sliderFood').value = currentProfile.sliders.food ?? 50;
+                document.getElementById('sliderDebt').value = currentProfile.sliders.debt ?? 0;
+                document.getElementById('sliderFun').value = currentProfile.sliders.fun ?? 0;
+                document.getElementById('sliderSave').value = currentProfile.sliders.save ?? 0;
+                document.getElementById('sliderOther').value = currentProfile.sliders.other ?? 0;
+            }
+            updateCalculations();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            if (!toast || !toastMsg) return;
+            toastMsg.innerText = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+
+        function showCloudAlert(msg, type = "info") {
+            const container = document.getElementById('cloudAlert');
+            const box = document.getElementById('cloudAlertBox');
+            const icon = document.getElementById('cloudAlertIcon');
+            const msgEl = document.getElementById('cloudAlertMsg');
+
+            msgEl.innerText = msg;
+            container.classList.remove('hidden');
+
+            if (type === "error") {
+                box.className = "p-3 rounded-xl text-xs font-medium bg-rose-950/80 border border-rose-800 text-rose-300 flex items-center justify-between gap-3";
+                icon.className = "fa-solid fa-circle-exclamation text-rose-400";
+            } else if (type === "success") {
+                box.className = "p-3 rounded-xl text-xs font-medium bg-emerald-950/80 border border-emerald-800 text-emerald-300 flex items-center justify-between gap-3";
+                icon.className = "fa-solid fa-circle-check text-emerald-400";
+            } else if (type === "warning") {
+                box.className = "p-3 rounded-xl text-xs font-medium bg-amber-950/80 border border-amber-800 text-amber-300 flex items-center justify-between gap-3";
+                icon.className = "fa-solid fa-triangle-exclamation text-amber-400";
+            } else {
+                box.className = "p-3 rounded-xl text-xs font-medium bg-blue-950/80 border border-blue-800 text-blue-300 flex items-center justify-between gap-3";
+                icon.className = "fa-solid fa-circle-info text-blue-400";
+            }
+
+            showToast(msg);
+        }
+
+        function dismissCloudAlert() {
+            document.getElementById('cloudAlert').classList.add('hidden');
+        }
+
+        function applyMultiplierPresets() {
+            const hours = parseFloat(document.getElementById('hoursInput').value) || 0;
+            const grossPay = hours * currentProfile.hourlyRate;
+            const paye = calculateWeeklyPAYE(grossPay, currentProfile.taxCode, currentProfile.ietcEligible).weeklyPAYE;
+            const sl = calculateStudentLoan(grossPay, currentProfile.taxCode);
+            const ks = Math.round(grossPay * currentProfile.kiwiSaverRate * 100) / 100;
+            const acc = Math.round(grossPay * currentProfile.accRate * 100) / 100;
+            const netPay = Math.max(0, grossPay - (paye + sl + ks + acc));
+
+            const scaledFun = Math.round((MULTIPLIERS.fun / MULTIPLIERS.total) * netPay * 100) / 100;
+            const scaledDebt = Math.round((MULTIPLIERS.debt / MULTIPLIERS.total) * netPay * 100) / 100;
+            const scaledSave = Math.round((MULTIPLIERS.save / MULTIPLIERS.total) * netPay * 100) / 100;
+            const scaledOther = Math.round((MULTIPLIERS.other / MULTIPLIERS.total) * netPay * 100) / 100;
+
+            document.getElementById('sliderRent').value = 220;
+            document.getElementById('sliderFood').value = 50;
+            document.getElementById('sliderDebt').value = scaledDebt;
+            document.getElementById('sliderFun').value = scaledFun;
+            document.getElementById('sliderSave').value = scaledSave;
+            document.getElementById('sliderOther').value = scaledOther;
+
+            updateCalculations();
+            showCloudAlert("Scaled multipliers applied to net take-home pay!", "info");
+        }
+
+        function resetToBaseline() {
+            document.getElementById('hoursInput').value = 28;
+            document.getElementById('sliderRent').value = 220;
+            document.getElementById('sliderFood').value = 50;
+            document.getElementById('sliderDebt').value = 0;
+            document.getElementById('sliderFun').value = 0;
+            document.getElementById('sliderSave').value = 0;
+            document.getElementById('sliderOther').value = 0;
+            updateCalculations();
+            showCloudAlert("Reset to default 28-hour baseline", "info");
+        }
+
+        function clearAllSliders() {
+            document.getElementById('sliderRent').value = 0;
+            document.getElementById('sliderFood').value = 0;
+            document.getElementById('sliderDebt').value = 0;
+            document.getElementById('sliderFun').value = 0;
+            document.getElementById('sliderSave').value = 0;
+            document.getElementById('sliderOther').value = 0;
+            updateCalculations();
+            showCloudAlert("Cleared category sliders", "info");
+        }
+
+        function setHours(hrs) {
+            document.getElementById('hoursInput').value = hrs;
+            updateCalculations();
+        }
+
+        function setupEventListeners() {
+            const hoursEl = document.getElementById('hoursInput');
+            if (hoursEl) {
+                hoursEl.addEventListener('input', updateCalculations);
+            }
+
+            const sliderKeys = ['Rent', 'Food', 'Debt', 'Fun', 'Save', 'Other'];
+            sliderKeys.forEach(key => {
+                const slider = document.getElementById(`slider${key}`);
+                const num = document.getElementById(`num${key}`);
+
+                if (slider && num) {
+                    slider.addEventListener('input', (e) => {
+                        num.value = e.target.value;
+                        updateCalculations();
+                    });
+
+                    num.addEventListener('input', (e) => {
+                        slider.value = e.target.value;
+                        updateCalculations();
+                    });
+                }
+            });
+        }
+
+        function toggleProfileModal() {
+            const modal = document.getElementById('profileModal');
+            const isHidden = modal.classList.contains('hidden');
+            if (isHidden) {
+                document.getElementById('cfgHourlyRate').value = currentProfile.hourlyRate;
+                document.getElementById('cfgTaxCode').value = currentProfile.taxCode;
+                document.getElementById('cfgKiwiSaver').value = String(currentProfile.kiwiSaverRate);
+                document.getElementById('cfgDebtPct').value = Math.round((currentProfile.debtDefaultPct ?? 0.15) * 100);
+                document.getElementById('cfgIetc').checked = Boolean(currentProfile.ietcEligible);
+                document.getElementById('cfgBreakOver4').value = currentProfile.breakRules?.over4HoursMins ?? 30;
+                document.getElementById('cfgBreakOver9').value = currentProfile.breakRules?.over9HoursMins ?? 60;
+            }
+            modal.classList.toggle('hidden');
+        }
+
+        function handleProfileSubmit(e) {
+            e.preventDefault();
+            currentProfile.hourlyRate = parseFloat(document.getElementById('cfgHourlyRate').value) || 24.15;
+            currentProfile.taxCode = document.getElementById('cfgTaxCode').value;
+            currentProfile.kiwiSaverRate = parseFloat(document.getElementById('cfgKiwiSaver').value) || 0;
+            currentProfile.debtDefaultPct = (parseFloat(document.getElementById('cfgDebtPct').value) || 0) / 100;
+            currentProfile.ietcEligible = document.getElementById('cfgIetc').checked;
+            currentProfile.breakRules = {
+                over4HoursMins: Math.max(0, parseFloat(document.getElementById('cfgBreakOver4').value) || 0),
+                over9HoursMins: Math.max(0, parseFloat(document.getElementById('cfgBreakOver9').value) || 0)
+            };
+
+            toggleProfileModal();
+            if ((currentProfile.googleCalendar?.lastWeekShifts || []).length > 0) {
+                recalculateHoursFromShifts();
+            } else {
+                updateCalculations();
+                saveUserProfile();
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setupEventListeners();
+            applyLoadedProfileToUI();
+            loadUserProfile("denali");
+        });
+    </script>
+</body>
+</html>
