@@ -143,7 +143,8 @@
 
         <section class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3" aria-label="About this calculator">
             <p class="text-sm text-slate-300">Estimate your New Zealand weekly take-home pay, then plan housing, groceries, debt, savings and upcoming expenses.</p>
-            <p class="text-xs text-slate-400 mt-1">Tax figures are estimates, not financial or tax advice. Budgets save locally and sync to your private account after Google sign-in when Firebase is configured.</p>
+            <p class="text-xs text-slate-300 mt-2"><strong>General budgeting and maths estimator only.</strong> This site does not provide personalised financial, investment, tax, accounting or legal advice, and its calculations are not a tax return or official IRD calculation. Results are estimates based on the details and assumptions entered; check important decisions with Inland Revenue or a qualified professional. The planner does not calculate GST or determine GST obligations and is not endorsed by IRD or the FMA.</p>
+            <p class="text-xs text-slate-400 mt-1">Budgets save locally and sync to your private account after Google sign-in when Firebase is configured.</p>
         </section>
 
         <!-- Status Alert Banner -->
@@ -521,9 +522,19 @@
     </main>
 
     <footer class="border-t border-slate-800 bg-slate-900/70">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
             <span>NZ Pay &amp; Budget Planner</span>
-            <a href="/privacy.html" class="text-blue-300 hover:text-blue-200 underline">Privacy Policy</a>
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="/privacy.html" class="text-blue-300 hover:text-blue-200 underline">Privacy Policy</a>
+                <div class="relative group">
+                    <button id="deleteSavedDataButton" type="button" onclick="deleteAllSavedData()" aria-describedby="deleteDataTooltip" class="rounded-lg border border-rose-700/70 px-3 py-1.5 text-rose-300 hover:bg-rose-950/60 hover:text-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:cursor-wait disabled:opacity-60">
+                        Delete all saved data
+                    </button>
+                    <span id="deleteDataTooltip" role="tooltip" class="pointer-events-none absolute bottom-full right-0 z-50 mb-2 w-72 rounded-lg border border-slate-700 bg-slate-950 p-3 text-left text-xs leading-5 text-slate-200 opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                        Removes planner data saved in this browser and, when signed in, your current account's Firebase profile. If signed out, cloud data remains until you sign in and delete it.
+                    </span>
+                </div>
+            </div>
         </div>
     </footer>
 
@@ -772,6 +783,8 @@
         let cloudProfileListener = null;
         let cloudSaveTimer = null;
         let isApplyingCloudProfile = false;
+        let isDeletingSavedData = false;
+        const pendingCloudWrites = new Set();
         let clearCloudProfileCacheOnSignOut = false;
         let isInitialSettingsSetup = false;
 
@@ -1493,7 +1506,7 @@
         }
 
         function saveUserProfile(silent = false) {
-            if (isApplyingCloudProfile) return;
+            if (isApplyingCloudProfile || isDeletingSavedData) return;
             currentProfile.username = "local";
             currentProfile.updatedAt = new Date().toISOString();
             try {
@@ -1505,6 +1518,89 @@
             } catch (error) {
                 console.error("Could not save the local profile:", error);
                 showCloudAlert("Could not save the profile on this device. Check browser storage settings.", "error");
+            }
+        }
+
+        async function deleteAllSavedData() {
+            if (isDeletingSavedData) return;
+            const userToDelete = cloudUser;
+            const confirmation = userToDelete
+                ? `Permanently delete all NZ Budget Planner data saved in this browser and the Firebase profile for ${userToDelete.email || "the signed-in account"}? You will be signed out. This does not delete your Google account, original Calendar events, or revoke Google permissions.`
+                : "Permanently delete all NZ Budget Planner data saved in this browser? You are signed out, so this cannot delete a Firebase cloud profile. Sign in to the account and use this button to delete its cloud profile.";
+            if (!window.confirm(confirmation)) return;
+            if (userToDelete && (!firebaseDatabase || !firebaseAuth)) {
+                showCloudAlert("Firebase is not available, so no saved data was deleted. Reload the page and try again.", "error");
+                return;
+            }
+
+            const button = document.getElementById("deleteSavedDataButton");
+            if (button) button.disabled = true;
+            isDeletingSavedData = true;
+            if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+            cloudSaveTimer = null;
+            if (cloudProfileRef && cloudProfileListener) cloudProfileRef.off("value", cloudProfileListener);
+            cloudProfileRef = null;
+            cloudProfileListener = null;
+
+            try {
+                await Promise.allSettled([...pendingCloudWrites]);
+                if (userToDelete) {
+                    await firebaseDatabase.ref(`users/${userToDelete.uid}/profile`).remove();
+                }
+            } catch (error) {
+                console.error("Could not delete the Firebase profile:", error);
+                isDeletingSavedData = false;
+                if (button) button.disabled = false;
+                if (userToDelete) {
+                    handleCloudAuthStateChanged(userToDelete).catch((restoreError) => {
+                        console.error("Could not restore cloud sync after deletion failed:", restoreError);
+                        showCloudAlert(`Cloud sync could not be restored: ${restoreError.message}`, "error");
+                    });
+                }
+                showCloudAlert(`Could not delete the cloud profile, so browser data was left in place. ${error.message}`, "error");
+                return;
+            }
+
+            let localStorageError = null;
+            try {
+                Object.keys(localStorage)
+                    .filter((key) => key === PROFILE_STORAGE_KEY || key.startsWith(`${PROFILE_STORAGE_KEY}:uid:`))
+                    .forEach((key) => localStorage.removeItem(key));
+            } catch (error) {
+                localStorageError = error;
+                console.error("Could not remove all local planner profiles:", error);
+            }
+
+            clearCloudProfileCacheOnSignOut = false;
+            resetCurrentProfile();
+            let signOutError = null;
+            if (userToDelete) {
+                try {
+                    await firebaseAuth.signOut();
+                    cloudUser = null;
+                    updateCloudAuthUI();
+                } catch (error) {
+                    signOutError = error;
+                    console.error("The profile was deleted, but Google sign-out failed:", error);
+                }
+            }
+
+            applyLoadedProfileToUI();
+            if (signOutError) {
+                if (button) button.disabled = true;
+                document.getElementById("cloudAuthStatus").textContent = "Profile deleted — sign out and reload to finish";
+                showCloudAlert("The cloud profile was deleted, but Google sign-out failed. Use Sign out, then reload the page.", "error");
+                return;
+            }
+
+            isDeletingSavedData = false;
+            if (button) button.disabled = false;
+            if (localStorageError) {
+                showCloudAlert(`The cloud profile was deleted${userToDelete ? " and you were signed out" : ""}, but the browser could not remove all local copies. Clear this site's browser storage manually. ${localStorageError.message}`, "error");
+            } else if (userToDelete) {
+                showCloudAlert("Your Firebase profile and planner data saved in this browser were deleted. Your Google account and Calendar permissions were not changed.", "success");
+            } else {
+                showCloudAlert("Planner data saved in this browser was deleted. Any Firebase cloud profile remains; sign in to that account and use this button to delete it.", "warning");
             }
         }
 
@@ -1723,6 +1819,11 @@
                         isApplyingCloudProfile = false;
                     }
                 }
+                if (isDeletingSavedData) {
+                    isDeletingSavedData = false;
+                    const deleteButton = document.getElementById("deleteSavedDataButton");
+                    if (deleteButton) deleteButton.disabled = false;
+                }
                 return;
             }
 
@@ -1741,17 +1842,17 @@
 
             try {
                 const snapshot = await ref.once("value");
-                if (!cloudUser || cloudUser.uid !== user.uid) return;
+                if (!cloudUser || cloudUser.uid !== user.uid || isDeletingSavedData) return;
                 if (snapshot.exists()) {
                     const cloudProfile = snapshot.val();
                     if (!cloudProfile || typeof cloudProfile !== "object" || Array.isArray(cloudProfile)) {
                         throw new Error("The cloud profile has an invalid format.");
                     }
                     const merged = mergeCloudProfiles(currentProfile, cloudProfile);
-                    if (stableSerialize(merged) !== stableSerialize(cloudProfile)) await ref.set(merged);
+                    if (stableSerialize(merged) !== stableSerialize(cloudProfile)) await writeCloudProfile(ref, merged);
                     applyCloudProfile(merged, user.uid);
                 } else {
-                    await ref.set(currentProfile);
+                    await writeCloudProfile(ref, currentProfile);
                     applyCloudProfile(currentProfile, user.uid);
                 }
 
@@ -1788,16 +1889,29 @@
         }
 
         async function saveCloudProfileNow() {
-            if (!cloudUser || !firebaseDatabase) return;
+            if (!cloudUser || !firebaseDatabase || isDeletingSavedData) return;
             if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
             cloudSaveTimer = null;
             const profileRef = firebaseDatabase.ref(`users/${cloudUser.uid}/profile`);
-            await profileRef.set(JSON.parse(JSON.stringify(currentProfile)));
-            document.getElementById("cloudAuthStatus").textContent = `Synced: ${cloudUser.email || "Google account"}`;
+            await writeCloudProfile(profileRef, currentProfile);
+            if (!isDeletingSavedData && cloudUser) {
+                document.getElementById("cloudAuthStatus").textContent = `Synced: ${cloudUser.email || "Google account"}`;
+            }
+        }
+
+        async function writeCloudProfile(profileRef, profile) {
+            if (isDeletingSavedData) return;
+            const write = profileRef.set(JSON.parse(JSON.stringify(profile)));
+            pendingCloudWrites.add(write);
+            try {
+                await write;
+            } finally {
+                pendingCloudWrites.delete(write);
+            }
         }
 
         function scheduleCloudProfileSave() {
-            if (!cloudUser || !firebaseDatabase || isApplyingCloudProfile) return;
+            if (!cloudUser || !firebaseDatabase || isApplyingCloudProfile || isDeletingSavedData) return;
             if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
             document.getElementById("cloudAuthStatus").textContent = "Saving to your Google account…";
             cloudSaveTimer = setTimeout(() => {

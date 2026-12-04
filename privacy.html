@@ -44,6 +44,14 @@
                 goal names, amounts and dates. Treat this as personal financial
                 information and only enter what you are comfortable storing.
             </p>
+            <p class="leading-7 text-slate-300">
+                The planner is a general budgeting and mathematical estimator,
+                not personalised financial, investment, tax, accounting or legal
+                advice. Its results are estimates, not an official tax
+                calculation or tax return. It does not calculate GST or decide
+                whether you have GST obligations. Check important decisions
+                with Inland Revenue or a suitably qualified professional.
+            </p>
         </section>
 
         <section class="space-y-3">
@@ -142,16 +150,33 @@
         <section class="space-y-3">
             <h2 class="text-xl font-semibold text-white">Retention, access and deletion</h2>
             <p class="leading-7 text-slate-300">
-                Local information stays in your browser until you clear it.
-                Cloud information stays in Firebase until it is deleted.
-                There is currently no in-app control to delete a cloud profile.
-                To request access to, correction of, or deletion of information
-                associated with your account, contact the maintainer through
+                Use <strong class="text-slate-100">Delete all saved data</strong>
+                at the bottom of the planner and confirm the prompt. When you
+                are signed in, the button requests deletion of the Firebase
+                profile for the currently signed-in account, removes planner
+                profiles and caches stored in that browser, and signs you out.
+                It does not delete your Google account, original Calendar
+                events, or revoke Google permissions.
+            </p>
+            <p class="leading-7 text-slate-300">
+                When you are signed out, the button can remove only planner
+                data stored in that browser; it cannot identify or delete a
+                Firebase cloud profile. Sign in to the account whose cloud
+                profile you want removed and use the button again. Each account
+                must be signed in separately to delete its own profile. The
+                button does not delete data held independently by Google,
+                Firebase, or their service logs and backups. If deletion fails,
+                the planner reports an error instead of claiming it succeeded.
+            </p>
+            <p class="leading-7 text-slate-300">
+                You can also clear this site's browser data through your
+                browser settings. Revoking Google access in your Google Account
+                stops future access but does not itself delete information
+                already stored in your browser or Firebase. To request access
+                to, correction of, or deletion of information you cannot
+                remove through these controls, contact the maintainer through
                 <a class="text-blue-300 underline" href="https://github.com/gandalf2025">GitHub</a>.
-                Do not post personal or financial information publicly. You can
-                also revoke Google access in your Google Account settings;
-                revoking permission does not itself delete information already
-                stored on your device or in Firebase.
+                Do not post personal or financial information publicly.
             </p>
         </section>
 

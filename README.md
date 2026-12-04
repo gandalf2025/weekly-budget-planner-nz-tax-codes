@@ -20,6 +20,15 @@ $30/hour, 40 hours/week, tax code M, 3.5% KiwiSaver, no student loan or IETC,
 statistical average or tax advice. The choice is saved to that account and the
 setup prompt will not return after settings are saved.
 
+The planner is a general budgeting and mathematical estimator, not
+personalised financial, tax, accounting, investment, or legal advice. It does
+not calculate GST or determine GST obligations. The homepage and
+[`privacy.html`](./privacy.html) explain this limitation. The footer's **Delete
+all saved data** control removes planner data stored in the browser and, when
+signed in, requests deletion of that account's Firebase profile. When signed
+out, it can remove only browser data; sign into each account to delete its
+cloud profile.
+
 ## Security and cost
 
 The Firebase web configuration in `index.html` is public browser configuration,
