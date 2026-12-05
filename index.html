@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Gandalf25's free NZ weekly budget maths planner estimates take-home pay, PAYE, student loan and KiwiSaver for hourly and shift workers.">
+    <meta name="description" content="Calculate NZ take-home pay for variable shifts with PAYE, Student Loan, KiwiSaver &amp; ACC. Sync Google Calendar shifts and auto-plan your weekly budget free.">
     <meta name="keywords" content="Gandalf25 NZ weekly free budget maths planner for student loan, NZ weekly pay calculator, student loan repayment per week NZ, shift worker budget planner NZ, hourly take-home pay calculator NZ">
-    <meta name="author" content="gandalf2025">
+    <meta name="author" content="Gandalf25">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="theme-color" content="#020617">
     <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -16,41 +16,78 @@
     <link rel="preconnect" href="https://accounts.google.com" crossorigin>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="NZ Budget Planner">
-    <meta property="og:title" content="Gandalf25 NZ Weekly Budget Planner">
-    <meta property="og:description" content="Free NZ weekly budget maths planner and take-home pay calculator. Estimate PAYE, student loan and KiwiSaver for hourly and shift workers.">
+    <meta property="og:title" content="NZ Weekly Pay Calculator &amp; Shift Budget Planner | Free">
+    <meta property="og:description" content="Calculate NZ take-home pay for variable shifts with PAYE, Student Loan, KiwiSaver &amp; ACC. Sync Google Calendar shifts and auto-plan your weekly budget free.">
     <meta property="og:url" content="https://nzbudgetplanner.com/">
     <meta property="og:locale" content="en_NZ">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Gandalf25 NZ Weekly Budget Planner">
-    <meta name="twitter:description" content="Free NZ weekly budget maths planner and take-home pay calculator. Estimate PAYE, student loan and KiwiSaver for hourly and shift workers.">
-    <title>Gandalf25 NZ Weekly Budget Planner | Free Pay Calculator</title>
+    <meta name="twitter:title" content="NZ Weekly Pay Calculator &amp; Shift Budget Planner | Free">
+    <meta name="twitter:description" content="Calculate NZ take-home pay for variable shifts with PAYE, Student Loan, KiwiSaver &amp; ACC. Sync Google Calendar shifts and auto-plan your weekly budget free.">
+    <meta name="twitter:url" content="https://nzbudgetplanner.com/">
+    <title>NZ Weekly Pay Calculator &amp; Shift Budget Planner | Free</title>
     <script type="application/ld+json">
         {
             "@context": "https://schema.org",
-            "@type": "SoftwareApplication",
-            "name": "Gandalf25 NZ Pay & Weekly Budget Planner",
-            "applicationCategory": "FinanceApplication",
-            "operatingSystem": "Any",
-            "url": "https://nzbudgetplanner.com/",
-            "description": "Gandalf25's free New Zealand weekly budget maths planner and take-home pay calculator for hourly and shift workers, with PAYE, student loan and KiwiSaver estimates.",
-            "inLanguage": "en-NZ",
-            "isAccessibleForFree": true,
-            "featureList": [
-                "Estimate New Zealand weekly take-home pay from hourly pay and variable hours",
-                "Estimate PAYE, student loan, KiwiSaver and ACC deductions",
-                "Plan rent, debt, savings and upcoming expenses from weekly net pay",
-                "Add or sync shifts with configurable unpaid break deductions"
-            ],
-            "author": {
-                "@type": "Person",
-                "name": "gandalf2025",
-                "sameAs": "https://github.com/gandalf2025"
-            },
-            "offers": {
-                "@type": "Offer",
-                "price": "0",
-                "priceCurrency": "NZD"
-            }
+            "@graph": [
+                {
+                    "@type": "WebApplication",
+                    "@id": "https://nzbudgetplanner.com/#application",
+                    "name": "NZ Pay & Budget Planner",
+                    "applicationCategory": "FinanceApplication",
+                    "operatingSystem": "All",
+                    "isAccessibleForFree": true,
+                    "countryOfOrigin": "NZ",
+                    "url": "https://nzbudgetplanner.com/",
+                    "description": "Calculate NZ take-home pay for variable shifts with PAYE, Student Loan, KiwiSaver and ACC. Sync Google Calendar shifts and auto-plan your weekly budget free.",
+                    "inLanguage": "en-NZ",
+                    "featureList": [
+                        "Estimate New Zealand weekly take-home pay from hourly pay and variable hours",
+                        "Estimate PAYE, student loan, KiwiSaver and ACC deductions",
+                        "Plan rent, debt, savings and upcoming expenses from weekly net pay",
+                        "Add or sync shifts with configurable unpaid break deductions"
+                    ],
+                    "author": {
+                        "@type": "Person",
+                        "name": "Gandalf 25",
+                        "sameAs": "https://github.com/gandalf2025"
+                    },
+                    "offers": {
+                        "@type": "Offer",
+                        "price": "0",
+                        "priceCurrency": "NZD"
+                    }
+                },
+                {
+                    "@type": "FAQPage",
+                    "@id": "https://nzbudgetplanner.com/#faq",
+                    "mainEntity": [
+                        {
+                            "@type": "Question",
+                            "name": "How much is student loan repayment per week in NZ?",
+                            "acceptedAnswer": {
+                                "@type": "Answer",
+                                "text": "When an SL tax code is selected, the planner estimates student loan repayments at 12% of weekly gross pay above the $464 weekly threshold. No repayment is estimated on earnings at or below $464."
+                            }
+                        },
+                        {
+                            "@type": "Question",
+                            "name": "How does this calculator handle variable shifts and unpaid breaks?",
+                            "acceptedAnswer": {
+                                "@type": "Answer",
+                                "text": "Add shifts manually or sync timed Google Calendar events whose titles include the word shift. The planner deducts unpaid break durations using your saved break settings: 30 minutes for shifts over 4 hours and 60 minutes for shifts over 9 hours by default."
+                            }
+                        },
+                        {
+                            "@type": "Question",
+                            "name": "What NZ tax and pay deductions are included?",
+                            "acceptedAnswer": {
+                                "@type": "Answer",
+                                "text": "The planner estimates PAYE using the M, ME, and S tax codes; student loan deductions for SL tax codes; KiwiSaver contributions; the ACC earner levy; and optional Independent Earner Tax Credit (IETC) relief when eligible."
+                            }
+                        }
+                    ]
+                }
+            ]
         }
     </script>
     <!-- FontAwesome for clean icons -->
@@ -109,8 +146,9 @@
                         <i class="fa-solid fa-calculator text-xl"></i>
                     </div>
                     <div>
-                        <h1 class="font-bold text-lg leading-tight text-white">NZ Pay &amp; Budget Planner</h1>
+                        <p class="font-bold text-lg leading-tight text-white">NZ Pay &amp; Budget Planner</p>
                         <p class="text-xs text-slate-400">Estimate take-home pay and plan your weekly budget</p>
+                        <p class="text-[11px] text-slate-500">Creator: Gandalf25</p>
                     </div>
                 </div>
 
@@ -169,49 +207,58 @@
 
         <section class="space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-6" aria-labelledby="pay-budget-guide">
             <div class="space-y-3">
-                <h2 id="pay-budget-guide" class="text-xl font-bold text-white">Free NZ weekly pay calculator for hourly and shift workers</h2>
+                <h1 id="pay-budget-guide" class="text-xl font-bold text-white">NZ shift worker weekly pay calculator</h1>
                 <p class="text-sm leading-7 text-slate-300">
-                    Estimate weekly take-home pay from your hourly rate and the hours you actually work. This free
-                    NZ take-home pay calculator estimates PAYE, student loan, KiwiSaver and ACC deductions, then helps
-                    you build a weekly budget around your net pay. It is designed for hourly and shift workers whose
-                    hours and pay can change from week to week.
+                    Calculate NZ take-home pay from your hourly rate and variable hours. This free weekly pay calculator
+                    estimates PAYE, Student Loan, KiwiSaver and ACC deductions, then helps hourly earners, shift workers
+                    and students plan a weekly budget around their take-home pay.
                 </p>
             </div>
 
             <div class="grid gap-6 md:grid-cols-2">
                 <div class="space-y-3">
-                    <h3 class="text-lg font-semibold text-slate-100">Variable hours, shifts and unpaid breaks</h3>
+                    <h2 class="text-lg font-semibold text-slate-100">Variable hours, shifts and unpaid breaks</h2>
                     <p class="text-sm leading-6 text-slate-300">
-                        Enter paid hours for the selected week, or add shifts manually and optionally sync them from
-                        Google Calendar. Shift entries can deduct unpaid breaks using your saved break settings before
-                        estimating pay. Update each week as your roster changes, then review the estimated PAYE,
-                        student loan, KiwiSaver and ACC deductions.
+                        Enter paid hours for the selected week or add shifts manually. Google Calendar sync imports timed
+                        events with "shift" in the title. Saved unpaid-break settings are deducted from shift duration
+                        before paid hours and estimated take-home pay are calculated.
                     </p>
-                    <h3 class="text-lg font-semibold text-slate-100">Plan a weekly budget from take-home pay</h3>
+                    <h2 class="text-lg font-semibold text-slate-100">Weekly budget planner from take-home pay</h2>
                     <p class="text-sm leading-6 text-slate-300">
-                        Use the weekly budget planner to allocate estimated net pay to rent and housing, groceries,
-                        debt repayments, savings and flexible spending. Add dated expense goals to work out weekly
-                        set-asides, and adjust your plan when your hours or income vary.
+                        Use the weekly budget planner to allocate estimated net pay to housing, groceries, debt,
+                        savings and flexible spending. Add dated expense goals to calculate weekly set-asides, and
+                        adjust your plan when shifts or income vary.
                     </p>
                 </div>
 
                 <div class="space-y-3">
-                    <h3 class="text-lg font-semibold text-slate-100">How much is student loan repayment per week in NZ?</h3>
-                    <p class="text-sm leading-6 text-slate-300">
-                        For its salary-and-wages estimate, this calculator uses a $464 weekly repayment threshold:
-                        when an SL tax code is selected, it estimates 12% of weekly gross pay above $464. At or below
-                        that threshold, the estimated deduction is $0. This is the planner's calculation assumption,
-                        not an official IRD determination; check
-                        <a class="text-blue-300 underline hover:text-blue-200" href="https://www.ird.govt.nz/">Inland Revenue (IRD)</a>
-                        for current rules and your circumstances.
-                    </p>
-                    <h3 class="text-lg font-semibold text-slate-100">What the take-home pay estimate includes</h3>
-                    <ul class="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-300">
-                        <li>Weekly gross pay based on the hourly rate and paid hours you enter.</li>
-                        <li>Estimated PAYE using the selected New Zealand tax code.</li>
-                        <li>Student loan, KiwiSaver and ACC deductions when selected or applicable.</li>
-                        <li>An optional IETC estimate for eligible tax settings.</li>
-                    </ul>
+                    <h2 class="text-lg font-semibold text-slate-100">Frequently asked questions</h2>
+                    <div class="space-y-3 text-sm leading-6 text-slate-300">
+                        <div>
+                            <h3 class="font-semibold text-slate-100">How much is student loan repayment per week in NZ?</h3>
+                            <p>
+                                With an SL tax code, the estimate is 12% of weekly gross pay above the $464 threshold.
+                                No repayment is estimated at or below $464. This is not an official IRD determination;
+                                check <a class="text-blue-300 underline hover:text-blue-200" href="https://www.ird.govt.nz/">Inland Revenue (IRD)</a>
+                                for current rules and your circumstances.
+                            </p>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-100">How does this calculator handle variable shifts and unpaid breaks?</h3>
+                            <p>
+                                Add shifts manually or sync timed Google Calendar events with "shift" in the title.
+                                The planner applies saved unpaid-break settings: 30 minutes for shifts over 4 hours
+                                and 60 minutes for shifts over 9 hours by default.
+                            </p>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-100">What NZ tax and pay deductions are included?</h3>
+                            <p>
+                                It estimates PAYE using M, ME and S tax codes, Student Loan deductions for SL tax codes,
+                                KiwiSaver contributions, the ACC earner levy and optional IETC relief when eligible.
+                            </p>
+                        </div>
+                    </div>
                     <p class="text-xs leading-5 text-slate-400">
                         This is a general budgeting and maths estimator, not an official Inland Revenue calculation,
                         tax advice or a tax return. Results depend on your settings and may not cover every payroll situation.
@@ -246,7 +293,7 @@
             <div class="lg:col-span-4 bg-slate-900 rounded-2xl p-6 border border-slate-800 shadow-xl flex flex-col justify-between space-y-4">
                 <div class="space-y-4">
                     <div class="flex items-center justify-between">
-                        <h2 class="font-bold text-base text-slate-100">Step 1: Weekly Hours</h2>
+                        <h2 class="font-bold text-base text-slate-100">Step 1: Enter Hours and Hourly Pay</h2>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
@@ -322,13 +369,13 @@
                     <div>
                         <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Weekly Take-Home Pay</span>
                         <div class="flex items-baseline space-x-2 mt-1">
-                            <h2 id="netPayDisplay" class="text-4xl sm:text-5xl font-extrabold text-emerald-400 tracking-tight">$0.00</h2>
+                            <h2 id="netPayDisplay" class="text-4xl sm:text-5xl font-extrabold text-emerald-400 tracking-tight">$926.61</h2>
                             <span class="text-slate-400 text-sm">/ week net</span>
                         </div>
                     </div>
                     <div class="text-right">
                         <span class="text-xs text-slate-400 block">Gross Earnings</span>
-                        <span id="grossPayDisplay" class="text-xl font-bold text-slate-200">$0.00</span>
+                        <span id="grossPayDisplay" class="text-xl font-bold text-slate-200">$1,200.00</span>
                     </div>
                 </div>
 
@@ -337,14 +384,14 @@
                     <div class="space-y-2">
                         <div class="flex justify-between text-xs text-slate-400 font-medium">
                             <span>Gross pay breakdown</span>
-                            <span id="effectiveTaxRate">Effective deductions rate: 0.0%</span>
+                            <span id="effectiveTaxRate">Effective deductions rate: 22.8%</span>
                         </div>
                         <div class="h-4 w-full bg-slate-800 rounded-full overflow-hidden flex" role="img" aria-label="Weekly gross pay split between net pay and deductions">
-                            <div id="barNet" class="bg-emerald-500 h-full transition-all duration-300" style="width: 70%" title="Net Pay"></div>
-                            <div id="barPAYE" class="bg-blue-500 h-full transition-all duration-300" style="width: 15%" title="PAYE Income Tax"></div>
-                            <div id="barSL" class="bg-purple-500 h-full transition-all duration-300" style="width: 5%" title="Student Loan"></div>
-                            <div id="barKS" class="bg-amber-500 h-full transition-all duration-300" style="width: 8%" title="KiwiSaver"></div>
-                            <div id="barACC" class="bg-rose-500 h-full transition-all duration-300" style="width: 2%" title="ACC Levy"></div>
+                            <div id="barNet" class="bg-emerald-500 h-full transition-all duration-300" style="width: 77.22%" title="Net Pay"></div>
+                            <div id="barPAYE" class="bg-blue-500 h-full transition-all duration-300" style="width: 17.53%" title="PAYE Income Tax"></div>
+                            <div id="barSL" class="bg-purple-500 h-full transition-all duration-300" style="width: 0%" title="Student Loan"></div>
+                            <div id="barKS" class="bg-amber-500 h-full transition-all duration-300" style="width: 3.5%" title="KiwiSaver"></div>
+                            <div id="barACC" class="bg-rose-500 h-full transition-all duration-300" style="width: 1.75%" title="ACC Levy"></div>
                         </div>
                     </div>
                     <div>
@@ -356,10 +403,10 @@
                             <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
                                 <div class="flex justify-between items-center gap-2 text-xs">
                                     <span class="font-medium text-slate-200">PAYE</span>
-                                    <span id="breakdownPAYEValue" class="text-slate-400">$0.00 · 0.0%</span>
+                                    <span id="breakdownPAYEValue" class="text-slate-400">$210.39 · 17.5%</span>
                                 </div>
                                 <div class="mt-2 h-1.5 rounded-full bg-slate-800 overflow-hidden" aria-hidden="true">
-                                    <div id="breakdownPAYEBar" class="h-full rounded-full bg-blue-500" style="width: 0%"></div>
+                                    <div id="breakdownPAYEBar" class="h-full rounded-full bg-blue-500" style="width: 17.53%"></div>
                                 </div>
                             </div>
                             <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
@@ -374,19 +421,19 @@
                             <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
                                 <div class="flex justify-between items-center gap-2 text-xs">
                                     <span class="font-medium text-slate-200">KiwiSaver</span>
-                                    <span id="breakdownKSValue" class="text-slate-400">$0.00 · 0.0%</span>
+                                    <span id="breakdownKSValue" class="text-slate-400">$42.00 · 3.5%</span>
                                 </div>
                                 <div class="mt-2 h-1.5 rounded-full bg-slate-800 overflow-hidden" aria-hidden="true">
-                                    <div id="breakdownKSBar" class="h-full rounded-full bg-amber-500" style="width: 0%"></div>
+                                    <div id="breakdownKSBar" class="h-full rounded-full bg-amber-500" style="width: 3.5%"></div>
                                 </div>
                             </div>
                             <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
                                 <div class="flex justify-between items-center gap-2 text-xs">
                                     <span class="font-medium text-slate-200">ACC levy</span>
-                                    <span id="breakdownACCValue" class="text-slate-400">$0.00 · 0.0%</span>
+                                    <span id="breakdownACCValue" class="text-slate-400">$21.00 · 1.8%</span>
                                 </div>
                                 <div class="mt-2 h-1.5 rounded-full bg-slate-800 overflow-hidden" aria-hidden="true">
-                                    <div id="breakdownACCBar" class="h-full rounded-full bg-rose-500" style="width: 0%"></div>
+                                    <div id="breakdownACCBar" class="h-full rounded-full bg-rose-500" style="width: 1.75%"></div>
                                 </div>
                             </div>
                         </div>
@@ -426,8 +473,8 @@
                 <!-- Header & Presets -->
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-800 pb-4">
                     <div>
-                        <h3 class="font-bold text-lg text-slate-100">Step 2: Auto-Prioritized Budget Allocation</h3>
-                        <p id="budgetPriorityMethodSummary" class="text-xs text-slate-400">Essentials &amp; calendar goals first → debt (15% of net) → flexible funds</p>
+                        <h3 class="font-bold text-lg text-slate-100">Step 2: Build Your Weekly Budget</h3>
+                        <p id="budgetPriorityMethodSummary" class="text-xs text-slate-400">Auto-fill uses your saved debt target. Presets change this week's budget sliders only.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button onclick="downloadBudgetChart()" class="bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 text-xs px-3 py-1.5 rounded-lg transition-all font-medium flex items-center space-x-1">
@@ -435,17 +482,17 @@
                             <span>Download budget chart</span>
                         </button>
                         <div class="flex flex-col gap-1">
-                            <button onclick="applyAutoPrioritization()" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-xs px-3 py-1.5 rounded-lg transition-all font-medium flex items-center space-x-1">
+                            <button onclick="applyAutoPrioritization()" title="Auto-fill essentials and calendar goals first, then use your saved debt percentage and split the remaining money." class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-xs px-3 py-1.5 rounded-lg transition-all font-medium flex items-center space-x-1">
                                 <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-                                <span>Auto-Prioritize</span>
+                                <span>Generate budget</span>
                             </button>
-                            <button id="cycleBudgetPriorityButton" type="button" onclick="cycleBudgetPriority()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs px-3 py-1.5 rounded-lg transition-colors font-medium flex items-center space-x-1">
+                            <button id="cycleBudgetPriorityButton" type="button" onclick="cycleBudgetPriority()" title="Cycle through budget presets. Each preset changes this week's debt and flexible spending sliders, but not your saved debt percentage." class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs px-3 py-1.5 rounded-lg transition-colors font-medium flex items-center space-x-1">
                                 <i class="fa-solid fa-arrows-rotate text-blue-300" aria-hidden="true"></i>
-                                <span>Cycle budget option</span>
+                                <span>Change budget preset</span>
                             </button>
-                            <span id="budgetPriorityCycleLabel" class="max-w-72 text-[11px] leading-4 text-slate-400" aria-live="polite">Next: Balanced · debt 15% · fun 40%, savings 40%, other 20%</span>
+                            <span id="budgetPriorityCycleLabel" class="max-w-72 text-[11px] leading-4 text-slate-400" aria-live="polite">Next: Balanced · debt 15% this week · fun 40%, savings 40%, other 20% · settings stay at 15%</span>
                         </div>
-                        <button onclick="applyMultiplierPresets()" class="bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-500/30 text-xs px-3 py-1.5 rounded-lg transition-all font-medium flex items-center space-x-1">
+                        <button onclick="applyMultiplierPresets()" title="Split the amount left after essentials, goals and debt between fun, savings and other spending." class="bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-500/30 text-xs px-3 py-1.5 rounded-lg transition-all font-medium flex items-center space-x-1">
                             <i class="fa-solid fa-wand-magic-sparkles"></i>
                             <span>Apply 40/40/20 Split</span>
                         </button>
@@ -458,7 +505,7 @@
                     <!-- Tier 1 Badge -->
                     <div class="text-[11px] font-semibold uppercase tracking-wider text-rose-400 flex items-center space-x-2 pt-1">
                         <i class="fa-solid fa-lock"></i>
-                        <span>Tier 1: Mandatory Essentials & Auto Calendar Set-Asides</span>
+                        <span>Tier 1: Essentials and scheduled goals (set aside first)</span>
                     </div>
 
                     <!-- Rent & Housing -->
@@ -497,22 +544,22 @@
                             <div class="flex items-center space-x-2">
                                 <i class="fa-solid fa-calendar-check text-rose-400 text-sm"></i>
                                 <div>
-                                    <label for="sliderCalendarGoals" class="font-semibold text-rose-300 text-sm block">Calendar Goals Total Weekly Set-Aside</label>
-                                    <span class="text-[11px] text-slate-400" id="calendarGoalsSubtext">Calculated from calendar items</span>
+                                    <label for="sliderCalendarGoals" title="Weekly amount reserved for upcoming expense goals you have added." class="font-semibold text-rose-300 text-sm block">Upcoming goals (weekly set-aside)</label>
+                                    <span class="text-[11px] text-slate-400" id="calendarGoalsSubtext">Calculated from your scheduled expenses</span>
                                 </div>
                             </div>
                             <div class="flex items-center space-x-1">
                                 <span class="text-xs text-slate-400">$</span>
-                                <input type="number" id="numCalendarGoals" value="175" min="0" max="1000" step="5" readonly class="w-20 bg-slate-900/80 border border-rose-500/40 rounded px-2 py-1 text-right text-sm font-bold text-rose-400">
+                                <input type="number" id="numCalendarGoals" value="0" min="0" max="1000" step="5" readonly class="w-20 bg-slate-900/80 border border-rose-500/40 rounded px-2 py-1 text-right text-sm font-bold text-rose-400">
                             </div>
                         </div>
-                        <input type="range" id="sliderCalendarGoals" value="175" min="0" max="500" step="5" disabled class="w-full accent-rose-500 bg-slate-800 rounded-lg h-2 opacity-75">
+                        <input type="range" id="sliderCalendarGoals" value="0" min="0" max="500" step="5" disabled class="w-full accent-rose-500 bg-slate-800 rounded-lg h-2 opacity-75">
                     </div>
 
                     <!-- Tier 2 Badge -->
                     <div class="text-[11px] font-semibold uppercase tracking-wider text-purple-400 flex items-center space-x-2 pt-2">
                         <i class="fa-solid fa-shield-halved"></i>
-                        <span id="debtPriorityHeading">Tier 2: High-Priority Debt Repayment (15% of net)</span>
+                        <span id="debtPriorityHeading">Tier 2: Debt repayment this week</span>
                     </div>
 
                     <!-- Debt Repayments -->
@@ -521,22 +568,22 @@
                             <div class="flex items-center space-x-2">
                                 <i class="fa-solid fa-credit-card text-purple-400 text-sm"></i>
                                 <div>
-                                    <label for="sliderDebt" class="font-semibold text-purple-200 text-sm block">Debt Repayment Target</label>
-                                    <span class="text-[11px] text-slate-400" id="debtPctLabel">15% of net income default</span>
+                                    <label for="sliderDebt" title="This week's debt amount. Generate budget uses your saved setting; cycle presets may override the slider for this week only." class="font-semibold text-purple-200 text-sm block">Debt repayment this week</label>
+                                    <span class="text-[11px] text-slate-400" id="debtPctLabel">Current debt: $140.00 (15.1% of net)</span>
                                 </div>
                             </div>
                             <div class="flex items-center space-x-1">
                                 <span class="text-xs text-slate-400">$</span>
-                                <input type="number" id="numDebt" value="72.59" min="0" max="1000" step="1" class="w-20 bg-slate-900 border border-purple-500/40 rounded px-2 py-1 text-right text-sm font-bold text-purple-400">
+                                <input type="number" id="numDebt" value="140" min="0" max="1000" step="1" class="w-20 bg-slate-900 border border-purple-500/40 rounded px-2 py-1 text-right text-sm font-bold text-purple-400">
                             </div>
                         </div>
-                        <input type="range" id="sliderDebt" value="72.59" min="0" max="400" step="1" class="w-full accent-purple-500 bg-slate-800 rounded-lg h-2">
+                        <input type="range" id="sliderDebt" value="140" min="0" max="400" step="1" class="w-full accent-purple-500 bg-slate-800 rounded-lg h-2">
                     </div>
 
                     <!-- Tier 3 Badge -->
                     <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 flex items-center space-x-2 pt-2">
                         <i class="fa-solid fa-sliders"></i>
-                        <span>Tier 3: Flexible & Discretionary Allocations</span>
+                        <span>Tier 3: Savings and flexible spending</span>
                     </div>
 
                     <!-- Fun & Personal -->
@@ -592,10 +639,10 @@
 
                 <!-- Unallocated / Remaining Buffer Card -->
                 <div id="unallocatedCard" class="bg-slate-900 rounded-2xl p-6 border border-slate-800 shadow-xl transition-all">
-                    <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Remaining Weekly Buffer</span>
+                    <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold" title="Take-home pay left after the amounts currently assigned to your budget.">Money left after your budget</span>
                     <div class="mt-2">
-                        <div id="unallocatedDisplay" class="text-3xl sm:text-4xl font-extrabold text-blue-400">$0.00</div>
-                        <p id="unallocatedStatusText" class="text-xs text-slate-400 mt-2">Calculating weekly balance...</p>
+                        <div id="unallocatedDisplay" class="text-3xl sm:text-4xl font-extrabold text-blue-400">$236.61</div>
+                        <p id="unallocatedStatusText" class="text-xs text-slate-400 mt-2">All spending allocations &amp; calendar goals fit comfortably inside your take-home pay.</p>
                     </div>
 
                     <div class="mt-5 pt-4 border-t border-slate-800 space-y-2 text-xs">
@@ -609,9 +656,9 @@
                         </div>
                         <div class="flex justify-between">
                             <span class="text-slate-400">PAYE (<span id="tblTaxCode">M</span>):</span>
-                            <span id="tblPAYE" class="text-blue-400 font-medium">-$0.00</span>
+                            <span id="tblPAYE" class="text-blue-400 font-medium">-$210.39</span>
                         </div>
-                        <div id="ietcRow" class="flex justify-between text-emerald-400/90">
+                        <div id="ietcRow" class="hidden flex justify-between text-emerald-400/90">
                             <span>IETC Credit Included:</span>
                             <span>Up to $10.00/wk</span>
                         </div>
@@ -620,16 +667,16 @@
                             <span id="tblSL" class="text-purple-400 font-medium">-$0.00</span>
                         </div>
                         <div class="flex justify-between">
-                            <span class="text-slate-400">KiwiSaver (<span id="tblKS">10</span>%):</span>
-                            <span id="tblKSVal" class="text-amber-400 font-medium">-$0.00</span>
+                            <span class="text-slate-400">KiwiSaver (<span id="tblKS">4</span>%):</span>
+                            <span id="tblKSVal" class="text-amber-400 font-medium">-$42.00</span>
                         </div>
                         <div class="flex justify-between">
                             <span class="text-slate-400">ACC Levy (1.75%):</span>
-                            <span id="tblACC" class="text-rose-400 font-medium">-$0.00</span>
+                            <span id="tblACC" class="text-rose-400 font-medium">-$21.00</span>
                         </div>
                         <div class="flex justify-between pt-2 border-t border-slate-800 text-sm font-bold">
                             <span class="text-emerald-400">Net Take-Home:</span>
-                            <span id="tblNet" class="text-emerald-400">$0.00</span>
+                            <span id="tblNet" class="text-emerald-400">$926.61</span>
                         </div>
                     </div>
                 </div>
@@ -637,11 +684,8 @@
                 <!-- Quick Budget Actions Card -->
                 <div class="bg-slate-900 rounded-2xl p-6 border border-slate-800 shadow-xl space-y-3">
                     <h4 class="font-bold text-sm text-slate-200">Quick Budget Actions</h4>
-                    <button id="quickAutoPrioritizeButton" onclick="applyAutoPrioritization()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs py-2.5 px-4 rounded-xl font-semibold transition-colors">
-                        Apply Auto-Prioritization (15% Debt Default)
-                    </button>
-                    <button onclick="resetToBaseline()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs py-2.5 px-4 rounded-xl font-medium transition-colors">
-                        Reset to 40h Baseline
+                    <button id="quickAutoPrioritizeButton" onclick="applyAutoPrioritization()" title="Generate this week's budget using your saved debt target percentage." class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs py-2.5 px-4 rounded-xl font-semibold transition-colors">
+                        Generate budget (15% debt target)
                     </button>
                     <button onclick="clearAllSliders()" class="w-full bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-400 text-xs py-2.5 px-4 rounded-xl font-medium transition-colors">
                         Clear Sliders
@@ -713,12 +757,12 @@
                 <i class="fa-solid fa-sliders text-blue-400"></i>
                 <span>Pay & Tax Settings</span>
             </h3>
-            <p id="profileModalDescription" class="text-xs text-slate-400 mb-5">Configure NZ tax code, KiwiSaver, and default debt priority.</p>
+            <p id="profileModalDescription" class="text-xs text-slate-400 mb-5">Set your NZ tax code, KiwiSaver, and debt target. Your chosen debt percentage stays the same when you generate a budget.</p>
 
             <form id="profileForm" onsubmit="handleProfileSubmit(event)" class="space-y-4 text-xs">
                 <div>
-                    <label for="cfgTaxCode" class="block text-slate-300 font-medium mb-1">Tax Code</label>
-                    <select id="cfgTaxCode" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
+                    <label for="cfgTaxCode" class="block text-slate-300 font-medium mb-1">Tax code</label>
+                    <select id="cfgTaxCode" title="Choose the tax code shown by your employer. Add an SL suffix if you have a student loan." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
                         <option value="ME SL">ME SL</option>
                         <option value="ME">ME</option>
                         <option value="M SL">M SL</option>
@@ -730,7 +774,7 @@
 
                 <div>
                     <label for="cfgHours" class="block text-slate-300 font-medium mb-1">Typical paid hours per week</label>
-                    <input type="number" id="cfgHours" step="0.5" min="0" max="100" placeholder="e.g. 40" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
+                    <input type="number" id="cfgHours" step="0.5" min="0" max="100" placeholder="e.g. 40" required title="This is your usual weekly paid hours. Actual hours can be updated for each selected week." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
                 </div>
 
                 <div>
@@ -742,7 +786,7 @@
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label for="cfgKiwiSaver" class="block text-slate-300 font-medium mb-1">KiwiSaver (%)</label>
-                        <select id="cfgKiwiSaver" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
+                        <select id="cfgKiwiSaver" title="Choose the employee contribution rate to estimate its weekly deduction." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
                             <option value="0.10">10%</option>
                             <option value="0.08">8%</option>
                             <option value="0.06">6%</option>
@@ -753,26 +797,27 @@
                         </select>
                     </div>
                     <div>
-                        <label for="cfgDebtPct" class="block text-slate-300 font-medium mb-1">Default Debt % of Net</label>
-                        <input type="number" id="cfgDebtPct" step="1" min="0" max="100" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
+                        <label for="cfgDebtPct" title="Choose the share of weekly take-home pay you want to target for debt repayment." class="block text-slate-300 font-medium mb-1">Debt repayment target (% of take-home pay)</label>
+                        <input type="number" id="cfgDebtPct" step="1" min="0" max="100" required aria-describedby="cfgDebtPctHelp" title="This saved percentage is used for automatic budget generation and is not changed by budget presets." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
+                        <p id="cfgDebtPctHelp" class="mt-1 text-[11px] leading-5 text-slate-400">Auto-generated budgets use this share for debt after essentials and scheduled goals. A preset may use a different amount, including $0, for this week's sliders only; your saved percentage stays unchanged.</p>
                     </div>
                 </div>
 
                 <div class="flex items-center space-x-2 pt-1">
-                    <input type="checkbox" id="cfgIetc" class="rounded bg-slate-950 border-slate-700 text-blue-500">
+                    <input type="checkbox" id="cfgIetc" title="IETC is an estimate for eligible ME tax codes and income ranges." class="rounded bg-slate-950 border-slate-700 text-blue-500">
                     <label for="cfgIetc" class="text-slate-300">Apply IETC relief (up to $10/wk for eligible ME codes)</label>
                 </div>
 
                 <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
-                    <div class="font-semibold text-slate-200">Unpaid Shift Break Rules (Saved to Profile)</div>
+                    <div class="font-semibold text-slate-200" title="These saved durations are subtracted from shift hours before weekly pay is estimated.">Unpaid Shift Break Rules (Saved to Profile)</div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label for="cfgBreakOver4" class="block text-slate-400 mb-1">&gt; 4h Shift Break (mins)</label>
-                            <input type="number" id="cfgBreakOver4" min="0" max="120" step="5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-100">
+                            <label for="cfgBreakOver4" title="This duration is deducted from shifts longer than 4 hours." class="block text-slate-400 mb-1">&gt; 4h shift break (mins)</label>
+                            <input type="number" id="cfgBreakOver4" min="0" max="120" step="5" title="This duration is deducted from shifts longer than 4 hours." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-100">
                         </div>
                         <div>
-                            <label for="cfgBreakOver9" class="block text-slate-400 mb-1">&gt; 9h Shift Break (mins)</label>
-                            <input type="number" id="cfgBreakOver9" min="0" max="180" step="5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-100">
+                            <label for="cfgBreakOver9" title="This total duration is deducted from shifts longer than 9 hours." class="block text-slate-400 mb-1">&gt; 9h shift break (mins)</label>
+                            <input type="number" id="cfgBreakOver9" min="0" max="180" step="5" title="This total duration is deducted from shifts longer than 9 hours." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-100">
                         </div>
                     </div>
                 </div>
@@ -917,7 +962,10 @@
         const BUDGET_PRIORITY_OPTIONS = [
             { name: "Balanced", debtPct: 0.15, funPct: 0.40, savePct: 0.40, otherPct: 0.20 },
             { name: "Savings-first", debtPct: 0.10, funPct: 0.20, savePct: 0.60, otherPct: 0.20 },
-            { name: "Debt-first", debtPct: 0.25, funPct: 0.30, savePct: 0.50, otherPct: 0.20 }
+            { name: "Debt-first", debtPct: 0.25, funPct: 0.30, savePct: 0.50, otherPct: 0.20 },
+            { name: "No-debt balanced", debtPct: 0, funPct: 0.40, savePct: 0.40, otherPct: 0.20 },
+            { name: "No-debt savings-first", debtPct: 0, funPct: 0.20, savePct: 0.60, otherPct: 0.20 },
+            { name: "No-debt flexible-first", debtPct: 0, funPct: 0.60, savePct: 0.20, otherPct: 0.20 }
         ];
         let budgetPriorityOptionIndex = 0;
         const PROFILE_STORAGE_KEY = "nz-budget-planner-profile-v1";
@@ -1599,27 +1647,25 @@
         function applyAutoPrioritization() {
             setDefaultAllocations();
             updateCalculations();
-            showCloudAlert(`Auto-prioritization applied: essentials and calendar goals first, then ${Math.round(currentProfile.debtDefaultPct * 100)}% debt and a 40/40/20 flexible split.`, "success");
+            showCloudAlert(`Budget generated using your saved ${Math.round(currentProfile.debtDefaultPct * 100)}% debt target. Your debt setting was not changed.`, "success");
         }
 
         function getBudgetPriorityOptionLabel(option) {
-            return `${option.name} · debt ${Math.round(option.debtPct * 100)}% · fun ${Math.round(option.funPct * 100)}%, savings ${Math.round(option.savePct * 100)}%, other ${Math.round(option.otherPct * 100)}%`;
+            return `${option.name} · debt ${Math.round(option.debtPct * 100)}% this week · fun ${Math.round(option.funPct * 100)}%, savings ${Math.round(option.savePct * 100)}%, other ${Math.round(option.otherPct * 100)}%`;
         }
 
         function updateBudgetPriorityCycleLabel() {
             document.getElementById("budgetPriorityCycleLabel").textContent =
-                `Next: ${getBudgetPriorityOptionLabel(BUDGET_PRIORITY_OPTIONS[budgetPriorityOptionIndex])}`;
+                `Next: ${getBudgetPriorityOptionLabel(BUDGET_PRIORITY_OPTIONS[budgetPriorityOptionIndex])} · settings stay at ${Math.round(currentProfile.debtDefaultPct * 100)}%`;
         }
 
         function cycleBudgetPriority() {
             const option = BUDGET_PRIORITY_OPTIONS[budgetPriorityOptionIndex];
-            currentProfile.debtDefaultPct = option.debtPct;
-            document.getElementById("cfgDebtPct").value = String(Math.round(option.debtPct * 100));
             setDefaultAllocations(option);
             updateCalculations();
             budgetPriorityOptionIndex = (budgetPriorityOptionIndex + 1) % BUDGET_PRIORITY_OPTIONS.length;
             updateBudgetPriorityCycleLabel();
-            showCloudAlert(`${getBudgetPriorityOptionLabel(option)} budget applied after essentials and calendar goals.`, "success");
+            showCloudAlert(`${option.name} preset applied to this week's sliders: ${Math.round(option.debtPct * 100)}% debt. Your saved ${Math.round(currentProfile.debtDefaultPct * 100)}% setting was unchanged.`, "success");
         }
 
         function updateCalculations(saveChanges = true) {
@@ -1689,11 +1735,12 @@
             document.getElementById('effectiveTaxRate').innerText = `Effective deductions rate: ${effTax}%`;
             const debtDefaultPercent = Math.round(currentProfile.debtDefaultPct * 100);
             document.getElementById('budgetPriorityMethodSummary').innerText =
-                `Essentials & calendar goals first → debt (${debtDefaultPercent}% of net) → flexible funds`;
+                `Auto-fill uses your saved ${debtDefaultPercent}% debt target. Presets change this week's budget sliders only.`;
             document.getElementById('debtPriorityHeading').innerText =
-                `Tier 2: High-Priority Debt Repayment (${debtDefaultPercent}% of net)`;
+                "Tier 2: Debt repayment this week";
             document.getElementById('quickAutoPrioritizeButton').innerText =
-                `Apply Auto-Prioritization (${debtDefaultPercent}% Debt)`;
+                `Generate budget (${debtDefaultPercent}% debt target)`;
+            updateBudgetPriorityCycleLabel();
 
             document.getElementById('debtPctLabel').innerText = `Current debt: $${debt.toFixed(2)} (${netPay > 0 ? ((debt / netPay) * 100).toFixed(1) : 0}% of net)`;
 
@@ -3063,14 +3110,6 @@ ${categoryRows}
             showCloudAlert("Flexible money split: 40% fun, 40% savings, and 20% other.", "info");
         }
 
-        function resetToBaseline() {
-            document.getElementById('hoursInput').value = GENERIC_PROFILE_SETTINGS.hours;
-            setSelectedWeekHoursMode("manual");
-            setDefaultAllocations();
-            updateCalculations();
-            showCloudAlert(`Reset to the ${GENERIC_PROFILE_SETTINGS.hours}-hour budget baseline.`, "info");
-        }
-
         function clearAllSliders() {
             document.getElementById('sliderRent').value = 0;
             document.getElementById('sliderFood').value = 0;
@@ -3143,8 +3182,8 @@ ${categoryRows}
                 ? "Set Up Your Pay Profile"
                 : "Pay & Tax Settings";
             document.getElementById('profileModalDescription').textContent = isInitialSettingsSetup
-                ? "Enter your own tax and budget details or skip to save an editable starter: tax code M (no student loan), 3.5% KiwiSaver, 40 hours/week and $500/week rent. This is not a national average. Set your hourly rate beside the hours on the planner."
-                : "Configure NZ tax code, KiwiSaver, weekly rent, and default debt priority. Set your hourly rate beside the hours on the planner.";
+                ? "Enter your tax and budget details or save an editable starter: tax code M (no student loan), 3.5% KiwiSaver, 40 hours/week and $500/week rent. Choose your debt target percentage here; automatic budgets keep it unchanged."
+                : "Set your NZ tax code, KiwiSaver, weekly rent, and debt target percentage. Automatic budgets use your saved debt target without changing it.";
             document.getElementById('profileModalCancel').textContent = isInitialSettingsSetup ? "Not now" : "Cancel";
             document.getElementById('profileModalSave').textContent = isInitialSettingsSetup ? "Save my settings" : "Save Settings";
             document.getElementById('useGenericSettingsButton').classList.toggle('hidden', !isInitialSettingsSetup);
