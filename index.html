@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Estimate your weekly take-home pay in New Zealand, including PAYE, student loan, KiwiSaver and ACC deductions. Plan a weekly budget and upcoming expenses.">
+    <meta name="description" content="Estimate NZ weekly take-home pay after PAYE, student loan, KiwiSaver and ACC. Plan rent, debt, savings and expenses with the free weekly budget planner.">
     <meta name="author" content="gandalf2025">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="theme-color" content="#020617">
@@ -15,14 +15,14 @@
     <link rel="preconnect" href="https://accounts.google.com" crossorigin>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="NZ Budget Planner">
-    <meta property="og:title" content="NZ Pay &amp; Weekly Budget Planner">
-    <meta property="og:description" content="Estimate New Zealand weekly take-home pay and plan your budget, deductions and upcoming expenses.">
+    <meta property="og:title" content="NZ Weekly Pay Calculator &amp; Budget Planner">
+    <meta property="og:description" content="Estimate your NZ weekly take-home pay after PAYE, student loan, KiwiSaver and ACC, then plan rent, debt, savings and upcoming expenses.">
     <meta property="og:url" content="https://nzbudgetplanner.com/">
     <meta property="og:locale" content="en_NZ">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="NZ Pay &amp; Weekly Budget Planner">
-    <meta name="twitter:description" content="Estimate New Zealand weekly take-home pay and plan your budget and upcoming expenses.">
-    <title>NZ Pay &amp; Weekly Budget Planner | Take-Home Pay Calculator</title>
+    <meta name="twitter:description" content="Estimate your NZ weekly take-home pay after PAYE, student loan, KiwiSaver and ACC, then plan rent, debt, savings and upcoming expenses.">
+    <title>NZ Weekly Pay Calculator &amp; Budget Planner</title>
     <script type="application/ld+json">
         {
             "@context": "https://schema.org",
@@ -32,6 +32,13 @@
             "operatingSystem": "Any",
             "url": "https://nzbudgetplanner.com/",
             "description": "A New Zealand weekly pay estimator and budget planner for PAYE, student loan, KiwiSaver, ACC deductions and upcoming expenses.",
+            "inLanguage": "en-NZ",
+            "isAccessibleForFree": true,
+            "featureList": [
+                "Estimate New Zealand weekly take-home pay",
+                "Plan rent, debt, savings and upcoming expenses",
+                "Optionally use Google Calendar to plan shifts"
+            ],
             "author": {
                 "@type": "Person",
                 "name": "gandalf2025",
@@ -500,6 +507,57 @@
 
             </div>
         </div>
+        <section class="mt-8 space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-6" aria-labelledby="pay-budget-guide">
+            <div class="space-y-3">
+                <h2 id="pay-budget-guide" class="text-xl font-bold text-white">New Zealand weekly pay calculator and budget planner</h2>
+                <p class="text-sm leading-7 text-slate-300">
+                    Use this free NZ weekly pay calculator to estimate take-home pay from your hourly rate and paid hours.
+                    Choose your tax code and payroll settings to see estimated PAYE, ACC, KiwiSaver and student loan
+                    deductions, then plan a weekly budget from your estimated net pay.
+                </p>
+            </div>
+
+            <div class="grid gap-6 md:grid-cols-2">
+                <div class="space-y-3">
+                    <h3 class="text-lg font-semibold text-slate-100">What the take-home pay estimate includes</h3>
+                    <ul class="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-300">
+                        <li>Gross weekly pay based on the hourly rate and hours you enter.</li>
+                        <li>Estimated PAYE using the selected New Zealand tax code.</li>
+                        <li>ACC earners' levy, KiwiSaver and student loan deductions when selected.</li>
+                        <li>An optional IETC estimate for eligible tax settings.</li>
+                    </ul>
+                    <p class="text-sm leading-6 text-slate-400">
+                        This is a budgeting estimate, not an official Inland Revenue calculation or tax advice.
+                        Check current tax codes and guidance with
+                        <a class="text-blue-300 underline hover:text-blue-200" href="https://www.ird.govt.nz/">Inland Revenue (IRD)</a>.
+                    </p>
+                </div>
+
+                <div class="space-y-3">
+                    <h3 class="text-lg font-semibold text-slate-100">Plan a weekly budget from your net pay</h3>
+                    <p class="text-sm leading-6 text-slate-300">
+                        Allocate take-home pay to rent and housing, groceries, debt repayments, savings and flexible
+                        spending. Add dated expense goals to estimate weekly set-asides, or optionally use Google
+                        Calendar shifts to help plan your hours.
+                    </p>
+                    <h3 class="text-lg font-semibold text-slate-100">Common questions</h3>
+                    <details class="rounded-lg border border-slate-700 p-4">
+                        <summary class="cursor-pointer font-semibold text-slate-100">Is this an official IRD pay calculator?</summary>
+                        <p class="mt-2 text-sm leading-6 text-slate-300">
+                            No. It is an independent weekly pay estimator and budget planner. Results depend on the
+                            details you enter and may not cover every payroll situation.
+                        </p>
+                    </details>
+                    <details class="rounded-lg border border-slate-700 p-4">
+                        <summary class="cursor-pointer font-semibold text-slate-100">Can I use it as a weekly budget planner?</summary>
+                        <p class="mt-2 text-sm leading-6 text-slate-300">
+                            Yes. Use your estimated weekly net pay to plan essential costs, debt, savings and upcoming
+                            expenses. You can adjust allocations to fit your own priorities.
+                        </p>
+                    </details>
+                </div>
+            </div>
+        </section>
     </main>
 
     <footer class="border-t border-slate-800 bg-slate-900/70">
