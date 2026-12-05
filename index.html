@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Free NZ weekly take-home pay calculator built for hourly and shift workers. Estimate PAYE, student loan, KiwiSaver and plan a weekly budget.">
+    <meta name="description" content="Gandalf25's free NZ weekly budget maths planner estimates take-home pay, PAYE, student loan and KiwiSaver for hourly and shift workers.">
+    <meta name="keywords" content="Gandalf25 NZ weekly free budget maths planner for student loan, NZ weekly pay calculator, student loan repayment per week NZ, shift worker budget planner NZ, hourly take-home pay calculator NZ">
     <meta name="author" content="gandalf2025">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="theme-color" content="#020617">
@@ -15,23 +16,23 @@
     <link rel="preconnect" href="https://accounts.google.com" crossorigin>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="NZ Budget Planner">
-    <meta property="og:title" content="NZ Weekly Pay Calculator &amp; Budget Planner">
-    <meta property="og:description" content="Free NZ weekly take-home pay calculator built for hourly and shift workers. Estimate PAYE, student loan, KiwiSaver and plan a weekly budget.">
+    <meta property="og:title" content="Gandalf25 NZ Weekly Budget Planner">
+    <meta property="og:description" content="Free NZ weekly budget maths planner and take-home pay calculator. Estimate PAYE, student loan and KiwiSaver for hourly and shift workers.">
     <meta property="og:url" content="https://nzbudgetplanner.com/">
     <meta property="og:locale" content="en_NZ">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="NZ Weekly Pay Calculator for Hourly &amp; Shift Workers">
-    <meta name="twitter:description" content="Free NZ weekly take-home pay calculator built for hourly and shift workers. Estimate PAYE, student loan, KiwiSaver and plan a weekly budget.">
-    <title>NZ Weekly Pay Calculator &amp; Budget Planner</title>
+    <meta name="twitter:title" content="Gandalf25 NZ Weekly Budget Planner">
+    <meta name="twitter:description" content="Free NZ weekly budget maths planner and take-home pay calculator. Estimate PAYE, student loan and KiwiSaver for hourly and shift workers.">
+    <title>Gandalf25 NZ Weekly Budget Planner | Free Pay Calculator</title>
     <script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "SoftwareApplication",
-            "name": "NZ Pay & Weekly Budget Planner",
+            "name": "Gandalf25 NZ Pay & Weekly Budget Planner",
             "applicationCategory": "FinanceApplication",
             "operatingSystem": "Any",
             "url": "https://nzbudgetplanner.com/",
-            "description": "A free New Zealand weekly take-home pay calculator and budget planner built for hourly and shift workers with variable hours.",
+            "description": "Gandalf25's free New Zealand weekly budget maths planner and take-home pay calculator for hourly and shift workers, with PAYE, student loan and KiwiSaver estimates.",
             "inLanguage": "en-NZ",
             "isAccessibleForFree": true,
             "featureList": [
@@ -113,17 +114,14 @@
                     </div>
                 </div>
 
-                <button id="plannerMenuButton" type="button" aria-controls="plannerMenu" aria-expanded="false" aria-label="Open planner menu" onclick="openPlannerMenu()" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-slate-200 transition-colors hover:border-blue-500/50 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button id="plannerMenuButton" type="button" aria-controls="plannerMenu" aria-expanded="false" aria-label="Open planner menu" onclick="togglePlannerMenu()" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-slate-200 transition-colors hover:border-blue-500/50 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <i class="fa-solid fa-bars text-lg" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
     </header>
 
-    <div id="plannerMenuBackdrop" class="fixed inset-0 z-[60] hidden bg-slate-950/70 backdrop-blur-sm">
-        <button type="button" aria-label="Close planner menu" onclick="closePlannerMenu()" class="absolute inset-0 h-full w-full cursor-default"></button>
-    </div>
-    <aside id="plannerMenu" role="dialog" aria-modal="true" aria-labelledby="plannerMenuTitle" aria-hidden="true" inert class="fixed inset-y-0 right-0 z-[61] flex w-80 max-w-[calc(100vw-1rem)] translate-x-full flex-col overflow-y-auto border-l border-slate-700 bg-slate-900 p-5 shadow-2xl transition-transform duration-300">
+    <aside id="plannerMenu" aria-labelledby="plannerMenuTitle" aria-hidden="true" inert class="pointer-events-none fixed bottom-3 right-3 top-16 z-[60] flex w-56 max-w-[60vw] translate-x-full flex-col overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900/95 p-4 shadow-2xl backdrop-blur-md transition-transform duration-300">
         <div class="flex items-start justify-between border-b border-slate-800 pb-4">
             <div>
                 <h2 id="plannerMenuTitle" class="text-lg font-bold text-white">Planner menu</h2>
@@ -159,7 +157,7 @@
                 <button id="deleteSavedDataButton" type="button" onclick="deleteAllSavedData()" aria-describedby="deleteDataTooltip" class="w-full rounded-xl border border-rose-700/70 px-4 py-3 text-left text-sm font-medium text-rose-300 transition-colors hover:bg-rose-950/60 hover:text-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:cursor-wait disabled:opacity-60">
                     Delete all saved data
                 </button>
-                <span id="deleteDataTooltip" role="tooltip" class="pointer-events-none absolute bottom-full right-0 z-50 mb-2 w-72 rounded-lg border border-slate-700 bg-slate-950 p-3 text-left text-xs leading-5 text-slate-200 opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                <span id="deleteDataTooltip" role="tooltip" class="pointer-events-none absolute bottom-full right-0 z-50 mb-2 w-72 max-w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-left text-xs leading-5 text-slate-200 opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                     Removes planner data saved in this browser and, when signed in, your current account's Firebase profile. If signed out, cloud data remains until you sign in and delete it.
                 </span>
             </div>
@@ -319,8 +317,8 @@
             </div>
 
             <!-- Net Pay Summary Hero Card -->
-            <div class="lg:col-span-8 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 rounded-2xl p-6 border border-slate-800 shadow-xl flex flex-col justify-between">
-                <div class="flex flex-wrap justify-between items-start gap-4 mb-4">
+            <div class="lg:col-span-8 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 rounded-2xl p-6 border border-slate-800 shadow-xl flex flex-col gap-5">
+                <div class="flex flex-wrap justify-between items-start gap-4">
                     <div>
                         <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Weekly Take-Home Pay</span>
                         <div class="flex items-baseline space-x-2 mt-1">
@@ -335,24 +333,63 @@
                 </div>
 
                 <!-- Deductions Progress Bar Breakdown -->
-                <div class="space-y-2">
-                    <div class="flex justify-between text-xs text-slate-400 font-medium">
-                        <span>Net Take-Home vs Deductions Breakdown</span>
-                        <span id="effectiveTaxRate">Effective tax rate: 0.0%</span>
+                <div class="space-y-4">
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs text-slate-400 font-medium">
+                            <span>Gross pay breakdown</span>
+                            <span id="effectiveTaxRate">Effective deductions rate: 0.0%</span>
+                        </div>
+                        <div class="h-4 w-full bg-slate-800 rounded-full overflow-hidden flex" role="img" aria-label="Weekly gross pay split between net pay and deductions">
+                            <div id="barNet" class="bg-emerald-500 h-full transition-all duration-300" style="width: 70%" title="Net Pay"></div>
+                            <div id="barPAYE" class="bg-blue-500 h-full transition-all duration-300" style="width: 15%" title="PAYE Income Tax"></div>
+                            <div id="barSL" class="bg-purple-500 h-full transition-all duration-300" style="width: 5%" title="Student Loan"></div>
+                            <div id="barKS" class="bg-amber-500 h-full transition-all duration-300" style="width: 8%" title="KiwiSaver"></div>
+                            <div id="barACC" class="bg-rose-500 h-full transition-all duration-300" style="width: 2%" title="ACC Levy"></div>
+                        </div>
                     </div>
-                    <div class="h-3 w-full bg-slate-800 rounded-full overflow-hidden flex">
-                        <div id="barNet" class="bg-emerald-500 h-full transition-all duration-300" style="width: 70%" title="Net Pay"></div>
-                        <div id="barPAYE" class="bg-blue-500 h-full transition-all duration-300" style="width: 15%" title="PAYE Income Tax"></div>
-                        <div id="barSL" class="bg-purple-500 h-full transition-all duration-300" style="width: 5%" title="Student Loan"></div>
-                        <div id="barKS" class="bg-amber-500 h-full transition-all duration-300" style="width: 8%" title="KiwiSaver"></div>
-                        <div id="barACC" class="bg-rose-500 h-full transition-all duration-300" style="width: 2%" title="ACC Levy"></div>
-                    </div>
-                    <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs pt-1">
-                        <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span><span class="text-slate-300">Net:</span><span id="lblNet" class="text-slate-400">$0</span></div>
-                        <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span><span class="text-slate-300">PAYE:</span><span id="lblPAYE" class="text-slate-400">$0</span></div>
-                        <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block"></span><span class="text-slate-300">SL:</span><span id="lblSL" class="text-slate-400">$0</span></div>
-                        <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span><span class="text-slate-300">KiwiSaver:</span><span id="lblKS" class="text-slate-400">$0</span></div>
-                        <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span><span class="text-slate-300">ACC:</span><span id="lblACC" class="text-slate-400">$0</span></div>
+                    <div>
+                        <div class="flex justify-between items-center gap-3">
+                            <h3 class="text-sm font-semibold text-slate-200">Estimated deductions</h3>
+                            <span class="text-[11px] text-slate-400">Share of gross pay</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                            <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                                <div class="flex justify-between items-center gap-2 text-xs">
+                                    <span class="font-medium text-slate-200">PAYE</span>
+                                    <span id="breakdownPAYEValue" class="text-slate-400">$0.00 · 0.0%</span>
+                                </div>
+                                <div class="mt-2 h-1.5 rounded-full bg-slate-800 overflow-hidden" aria-hidden="true">
+                                    <div id="breakdownPAYEBar" class="h-full rounded-full bg-blue-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                                <div class="flex justify-between items-center gap-2 text-xs">
+                                    <span class="font-medium text-slate-200">Student loan</span>
+                                    <span id="breakdownSLValue" class="text-slate-400">$0.00 · 0.0%</span>
+                                </div>
+                                <div class="mt-2 h-1.5 rounded-full bg-slate-800 overflow-hidden" aria-hidden="true">
+                                    <div id="breakdownSLBar" class="h-full rounded-full bg-purple-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                                <div class="flex justify-between items-center gap-2 text-xs">
+                                    <span class="font-medium text-slate-200">KiwiSaver</span>
+                                    <span id="breakdownKSValue" class="text-slate-400">$0.00 · 0.0%</span>
+                                </div>
+                                <div class="mt-2 h-1.5 rounded-full bg-slate-800 overflow-hidden" aria-hidden="true">
+                                    <div id="breakdownKSBar" class="h-full rounded-full bg-amber-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                                <div class="flex justify-between items-center gap-2 text-xs">
+                                    <span class="font-medium text-slate-200">ACC levy</span>
+                                    <span id="breakdownACCValue" class="text-slate-400">$0.00 · 0.0%</span>
+                                </div>
+                                <div class="mt-2 h-1.5 rounded-full bg-slate-800 overflow-hidden" aria-hidden="true">
+                                    <div id="breakdownACCBar" class="h-full rounded-full bg-rose-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -390,17 +427,24 @@
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-800 pb-4">
                     <div>
                         <h3 class="font-bold text-lg text-slate-100">Step 2: Auto-Prioritized Budget Allocation</h3>
-                        <p class="text-xs text-slate-400">Essentials & Calendar Goals locked first → Debt (15% Net Default) → Flexible Funds</p>
+                        <p id="budgetPriorityMethodSummary" class="text-xs text-slate-400">Essentials &amp; calendar goals first → debt (15% of net) → flexible funds</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button onclick="downloadBudgetChart()" class="bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 text-xs px-3 py-1.5 rounded-lg transition-all font-medium flex items-center space-x-1">
                             <i class="fa-solid fa-download"></i>
                             <span>Download budget chart</span>
                         </button>
-                        <button onclick="applyAutoPrioritization()" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-xs px-3 py-1.5 rounded-lg transition-all font-medium flex items-center space-x-1">
-                            <i class="fa-solid fa-layer-group"></i>
-                            <span>Auto-Prioritize</span>
-                        </button>
+                        <div class="flex flex-col gap-1">
+                            <button onclick="applyAutoPrioritization()" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-xs px-3 py-1.5 rounded-lg transition-all font-medium flex items-center space-x-1">
+                                <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                                <span>Auto-Prioritize</span>
+                            </button>
+                            <button id="cycleBudgetPriorityButton" type="button" onclick="cycleBudgetPriority()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs px-3 py-1.5 rounded-lg transition-colors font-medium flex items-center space-x-1">
+                                <i class="fa-solid fa-arrows-rotate text-blue-300" aria-hidden="true"></i>
+                                <span>Cycle budget option</span>
+                            </button>
+                            <span id="budgetPriorityCycleLabel" class="max-w-72 text-[11px] leading-4 text-slate-400" aria-live="polite">Next: Balanced · debt 15% · fun 40%, savings 40%, other 20%</span>
+                        </div>
                         <button onclick="applyMultiplierPresets()" class="bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-500/30 text-xs px-3 py-1.5 rounded-lg transition-all font-medium flex items-center space-x-1">
                             <i class="fa-solid fa-wand-magic-sparkles"></i>
                             <span>Apply 40/40/20 Split</span>
@@ -468,7 +512,7 @@
                     <!-- Tier 2 Badge -->
                     <div class="text-[11px] font-semibold uppercase tracking-wider text-purple-400 flex items-center space-x-2 pt-2">
                         <i class="fa-solid fa-shield-halved"></i>
-                        <span>Tier 2: High-Priority Debt Repayment (Default: 15% Net Pay)</span>
+                        <span id="debtPriorityHeading">Tier 2: High-Priority Debt Repayment (15% of net)</span>
                     </div>
 
                     <!-- Debt Repayments -->
@@ -593,7 +637,7 @@
                 <!-- Quick Budget Actions Card -->
                 <div class="bg-slate-900 rounded-2xl p-6 border border-slate-800 shadow-xl space-y-3">
                     <h4 class="font-bold text-sm text-slate-200">Quick Budget Actions</h4>
-                    <button onclick="applyAutoPrioritization()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs py-2.5 px-4 rounded-xl font-semibold transition-colors">
+                    <button id="quickAutoPrioritizeButton" onclick="applyAutoPrioritization()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs py-2.5 px-4 rounded-xl font-semibold transition-colors">
                         Apply Auto-Prioritization (15% Debt Default)
                     </button>
                     <button onclick="resetToBaseline()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs py-2.5 px-4 rounded-xl font-medium transition-colors">
@@ -870,6 +914,12 @@
             calendarExpenses: [],
             sliders: { rent: 500, food: 50, debt: 140, fun: 0, save: 0, other: 0 }
         };
+        const BUDGET_PRIORITY_OPTIONS = [
+            { name: "Balanced", debtPct: 0.15, funPct: 0.40, savePct: 0.40, otherPct: 0.20 },
+            { name: "Savings-first", debtPct: 0.10, funPct: 0.20, savePct: 0.60, otherPct: 0.20 },
+            { name: "Debt-first", debtPct: 0.25, funPct: 0.30, savePct: 0.50, otherPct: 0.20 }
+        ];
+        let budgetPriorityOptionIndex = 0;
         const PROFILE_STORAGE_KEY = "nz-budget-planner-profile-v1";
         const CLOUD_VAULT_FORMAT = "nz-budget-planner-encrypted-profile-v1";
         const CLOUD_VAULT_KDF_ITERATIONS = 600000;
@@ -924,32 +974,66 @@
         let isInitialSettingsSetup = false;
         let plannerMenuReturnFocus = null;
 
+        function positionPlannerMenu() {
+            const headerHeight = document.querySelector("header").offsetHeight;
+            document.getElementById("plannerMenu").style.top =
+                `${headerHeight + 8}px`;
+        }
+
         function openPlannerMenu() {
             const menu = document.getElementById("plannerMenu");
             const trigger = document.getElementById("plannerMenuButton");
+            if (menu.getAttribute("aria-hidden") === "false") return;
+            positionPlannerMenu();
             plannerMenuReturnFocus = document.activeElement;
-            document.getElementById("plannerMenuBackdrop").classList.remove("hidden");
             menu.removeAttribute("inert");
             menu.setAttribute("aria-hidden", "false");
             trigger.setAttribute("aria-expanded", "true");
-            document.body.classList.add("overflow-hidden");
-            window.requestAnimationFrame(() => menu.classList.remove("translate-x-full"));
-            setTimeout(() => menu.querySelector("button:not(:disabled)")?.focus(), 0);
+            trigger.setAttribute("aria-label", "Close planner menu");
+            trigger.querySelector("i").classList.replace("fa-bars", "fa-xmark");
+            menu.classList.remove("pointer-events-none", "translate-x-full");
+            menu.querySelector("button:not(:disabled)")?.focus();
         }
 
-        function closePlannerMenu() {
+        function togglePlannerMenu() {
             const menu = document.getElementById("plannerMenu");
+            if (menu.getAttribute("aria-hidden") === "false") {
+                closePlannerMenu();
+            } else {
+                openPlannerMenu();
+            }
+        }
+
+        function closePlannerMenu(restoreFocus = true) {
+            const menu = document.getElementById("plannerMenu");
+            const trigger = document.getElementById("plannerMenuButton");
             const wasOpen = menu.getAttribute("aria-hidden") === "false";
-            menu.classList.add("translate-x-full");
+            menu.classList.add("translate-x-full", "pointer-events-none");
             menu.setAttribute("aria-hidden", "true");
             menu.setAttribute("inert", "");
-            document.getElementById("plannerMenuBackdrop").classList.add("hidden");
-            document.getElementById("plannerMenuButton").setAttribute("aria-expanded", "false");
-            document.body.classList.remove("overflow-hidden");
-            if (wasOpen && plannerMenuReturnFocus instanceof HTMLElement) {
+            trigger.setAttribute("aria-expanded", "false");
+            trigger.setAttribute("aria-label", "Open planner menu");
+            trigger.querySelector("i").classList.replace("fa-xmark", "fa-bars");
+            if (restoreFocus && wasOpen && plannerMenuReturnFocus instanceof HTMLElement) {
                 plannerMenuReturnFocus.focus();
             }
             plannerMenuReturnFocus = null;
+        }
+
+        function handlePlannerMenuOutsideClick(event) {
+            const menu = document.getElementById("plannerMenu");
+            const trigger = document.getElementById("plannerMenuButton");
+            if (menu.getAttribute("aria-hidden") === "false" &&
+                !menu.contains(event.target) &&
+                !trigger.contains(event.target)) {
+                closePlannerMenu(false);
+            }
+        }
+
+        function handlePlannerMenuResize() {
+            if (document.getElementById("plannerMenu").getAttribute("aria-hidden") === "false") {
+                positionPlannerMenu();
+            }
         }
 
         function handlePlannerMenuKeydown(event) {
@@ -958,20 +1042,6 @@
             if (event.key === "Escape") {
                 event.preventDefault();
                 closePlannerMenu();
-                return;
-            }
-            if (event.key !== "Tab") return;
-            const focusable = [...menu.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])')]
-                .filter((element) => element.getClientRects().length > 0);
-            if (!focusable.length) return;
-            const first = focusable[0];
-            const last = focusable[focusable.length - 1];
-            if (event.shiftKey && document.activeElement === first) {
-                event.preventDefault();
-                last.focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
-                event.preventDefault();
-                first.focus();
             }
         }
 
@@ -1496,7 +1566,12 @@
             saveUserProfile(true);
         }
 
-        function setDefaultAllocations() {
+        function setDefaultAllocations({
+            debtPct = currentProfile.debtDefaultPct,
+            funPct = 0.40,
+            savePct = 0.40,
+            otherPct = 0.20
+        } = {}) {
             const hours = parseFloat(document.getElementById('hoursInput').value) || 0;
             const grossPay = hours * currentProfile.hourlyRate;
             const paye = calculateWeeklyPAYE(grossPay, currentProfile.taxCode, currentProfile.ietcEligible).weeklyPAYE;
@@ -1508,11 +1583,11 @@
             const rent = parseFloat(document.getElementById('sliderRent').value) || 0;
             const food = 50;
             const calendarWeekly = renderCalendarExpenses();
-            const debtTarget = Math.min(netPay * currentProfile.debtDefaultPct, Math.max(0, netPay - rent - food - calendarWeekly));
+            const debtTarget = Math.min(netPay * debtPct, Math.max(0, netPay - rent - food - calendarWeekly));
             const remaining = Math.max(0, netPay - rent - food - calendarWeekly - debtTarget);
-            const fun = Math.round((remaining * 0.40) * 100) / 100;
-            const save = Math.round((remaining * 0.40) * 100) / 100;
-            const other = Math.round((remaining * 0.20) * 100) / 100;
+            const fun = Math.round((remaining * funPct) * 100) / 100;
+            const save = Math.round((remaining * savePct) * 100) / 100;
+            const other = Math.round((remaining * otherPct) * 100) / 100;
 
             document.getElementById('sliderFood').value = food;
             document.getElementById('sliderDebt').value = debtTarget;
@@ -1524,7 +1599,27 @@
         function applyAutoPrioritization() {
             setDefaultAllocations();
             updateCalculations();
-            showCloudAlert("Auto-prioritization applied: Rent + Food + Calendar Goals → 15% Debt → Flexible Funds", "success");
+            showCloudAlert(`Auto-prioritization applied: essentials and calendar goals first, then ${Math.round(currentProfile.debtDefaultPct * 100)}% debt and a 40/40/20 flexible split.`, "success");
+        }
+
+        function getBudgetPriorityOptionLabel(option) {
+            return `${option.name} · debt ${Math.round(option.debtPct * 100)}% · fun ${Math.round(option.funPct * 100)}%, savings ${Math.round(option.savePct * 100)}%, other ${Math.round(option.otherPct * 100)}%`;
+        }
+
+        function updateBudgetPriorityCycleLabel() {
+            document.getElementById("budgetPriorityCycleLabel").textContent =
+                `Next: ${getBudgetPriorityOptionLabel(BUDGET_PRIORITY_OPTIONS[budgetPriorityOptionIndex])}`;
+        }
+
+        function cycleBudgetPriority() {
+            const option = BUDGET_PRIORITY_OPTIONS[budgetPriorityOptionIndex];
+            currentProfile.debtDefaultPct = option.debtPct;
+            document.getElementById("cfgDebtPct").value = String(Math.round(option.debtPct * 100));
+            setDefaultAllocations(option);
+            updateCalculations();
+            budgetPriorityOptionIndex = (budgetPriorityOptionIndex + 1) % BUDGET_PRIORITY_OPTIONS.length;
+            updateBudgetPriorityCycleLabel();
+            showCloudAlert(`${getBudgetPriorityOptionLabel(option)} budget applied after essentials and calendar goals.`, "success");
         }
 
         function updateCalculations(saveChanges = true) {
@@ -1579,14 +1674,26 @@
             document.getElementById('barKS').style.width = `${pctKS}%`;
             document.getElementById('barACC').style.width = `${pctACC}%`;
 
-            document.getElementById('lblNet').innerText = `$${netPay.toFixed(2)}`;
-            document.getElementById('lblPAYE').innerText = `$${paye.toFixed(2)}`;
-            document.getElementById('lblSL').innerText = `$${sl.toFixed(2)}`;
-            document.getElementById('lblKS').innerText = `$${ks.toFixed(2)}`;
-            document.getElementById('lblACC').innerText = `$${acc.toFixed(2)}`;
+            [
+                { id: "PAYE", amount: paye, percentage: pctPAYE },
+                { id: "SL", amount: sl, percentage: pctSL },
+                { id: "KS", amount: ks, percentage: pctKS },
+                { id: "ACC", amount: acc, percentage: pctACC }
+            ].forEach(({ id, amount, percentage }) => {
+                document.getElementById(`breakdown${id}Value`).innerText =
+                    `$${amount.toFixed(2)} · ${percentage.toFixed(1)}%`;
+                document.getElementById(`breakdown${id}Bar`).style.width = `${percentage}%`;
+            });
 
             const effTax = grossPay > 0 ? ((totalDeductions / grossPay) * 100).toFixed(1) : "0.0";
             document.getElementById('effectiveTaxRate').innerText = `Effective deductions rate: ${effTax}%`;
+            const debtDefaultPercent = Math.round(currentProfile.debtDefaultPct * 100);
+            document.getElementById('budgetPriorityMethodSummary').innerText =
+                `Essentials & calendar goals first → debt (${debtDefaultPercent}% of net) → flexible funds`;
+            document.getElementById('debtPriorityHeading').innerText =
+                `Tier 2: High-Priority Debt Repayment (${debtDefaultPercent}% of net)`;
+            document.getElementById('quickAutoPrioritizeButton').innerText =
+                `Apply Auto-Prioritization (${debtDefaultPercent}% Debt)`;
 
             document.getElementById('debtPctLabel').innerText = `Current debt: $${debt.toFixed(2)} (${netPay > 0 ? ((debt / netPay) * 100).toFixed(1) : 0}% of net)`;
 
@@ -2983,6 +3090,8 @@ ${categoryRows}
 
         function setupEventListeners() {
             document.addEventListener("keydown", handlePlannerMenuKeydown);
+            document.addEventListener("pointerdown", handlePlannerMenuOutsideClick);
+            window.addEventListener("resize", handlePlannerMenuResize);
             const hoursEl = document.getElementById('hoursInput');
             if (hoursEl) {
                 hoursEl.addEventListener('input', () => {
