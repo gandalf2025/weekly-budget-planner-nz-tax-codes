@@ -25,6 +25,14 @@
     <meta name="twitter:description" content="Calculate NZ take-home pay for variable shifts with PAYE, Student Loan, KiwiSaver &amp; ACC. Sync Google Calendar shifts and auto-plan your weekly budget free.">
     <meta name="twitter:url" content="https://nzbudgetplanner.com/">
     <title>NZ Weekly Pay Calculator &amp; Shift Budget Planner | Free</title>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-LNWEZL8S32"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { window.dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-LNWEZL8S32');
+    </script>
     <script type="application/ld+json">
         {
             "@context": "https://schema.org",
@@ -474,7 +482,7 @@
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-800 pb-4">
                     <div>
                         <h3 class="font-bold text-lg text-slate-100">Step 2: Build Your Weekly Budget</h3>
-                        <p id="budgetPriorityMethodSummary" class="text-xs text-slate-400">Auto-fill uses your saved debt target. Presets change this week's budget sliders only.</p>
+                        <p id="budgetPriorityMethodSummary" class="text-xs text-slate-400">Presets do not change Settings. Locked sliders stay fixed; unlocked sliders balance to $0 when possible.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button onclick="downloadBudgetChart()" class="bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 text-xs px-3 py-1.5 rounded-lg transition-all font-medium flex items-center space-x-1">
@@ -507,6 +515,7 @@
                         <i class="fa-solid fa-lock"></i>
                         <span>Tier 1: Essentials and scheduled goals (set aside first)</span>
                     </div>
+                    <p class="text-[11px] leading-5 text-slate-400">Locked amounts stay fixed during automatic budgets. Unlocked amounts rebalance to use all available take-home pay; rent is locked by default.</p>
 
                     <!-- Rent & Housing -->
                     <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
@@ -516,6 +525,9 @@
                                 <label for="sliderRent" class="font-semibold text-slate-200 text-sm">Rent & Housing</label>
                             </div>
                             <div class="flex items-center space-x-1">
+                                <button type="button" data-budget-lock="rent" aria-pressed="true" aria-label="Unlock Rent & Housing for automatic budget changes" title="Locked amounts are preserved by automatic budget changes." onclick="toggleBudgetSliderLock('rent')" class="flex h-9 w-9 items-center justify-center rounded text-amber-300 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                                </button>
                                 <span class="text-xs text-slate-400">$</span>
                                 <input type="number" id="numRent" value="500" min="0" max="2000" step="0.01" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-right text-sm font-bold text-blue-400">
                             </div>
@@ -531,11 +543,14 @@
                                 <label for="sliderFood" class="font-semibold text-slate-200 text-sm">Food & Groceries</label>
                             </div>
                             <div class="flex items-center space-x-1">
+                                <button type="button" data-budget-lock="food" aria-pressed="false" aria-label="Lock Food & Groceries for automatic budget changes" title="Unlocked amounts may change during automatic budgeting." onclick="toggleBudgetSliderLock('food')" class="flex h-9 w-9 items-center justify-center rounded text-slate-400 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <i class="fa-solid fa-lock-open" aria-hidden="true"></i>
+                                </button>
                                 <span class="text-xs text-slate-400">$</span>
-                                <input type="number" id="numFood" value="50" min="0" max="1000" step="5" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-right text-sm font-bold text-emerald-400">
+                                <input type="number" id="numFood" value="50" min="0" max="2000" step="0.01" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-right text-sm font-bold text-emerald-400">
                             </div>
                         </div>
-                        <input type="range" id="sliderFood" value="50" min="0" max="300" step="5" class="w-full accent-emerald-500 bg-slate-800 rounded-lg h-2">
+                        <input type="range" id="sliderFood" value="50" min="0" max="2000" step="0.01" class="w-full accent-emerald-500 bg-slate-800 rounded-lg h-2">
                     </div>
 
                     <!-- Calendar Goals Total Auto-Allocation -->
@@ -568,16 +583,19 @@
                             <div class="flex items-center space-x-2">
                                 <i class="fa-solid fa-credit-card text-purple-400 text-sm"></i>
                                 <div>
-                                    <label for="sliderDebt" title="This week's debt amount. Generate budget uses your saved setting; cycle presets may override the slider for this week only." class="font-semibold text-purple-200 text-sm block">Debt repayment this week</label>
+                                    <label for="sliderDebt" title="This week's debt amount. When unlocked, automatic budgets use your saved target and presets can change it. Lock the slider to preserve its amount." class="font-semibold text-purple-200 text-sm block">Debt repayment this week</label>
                                     <span class="text-[11px] text-slate-400" id="debtPctLabel">Current debt: $140.00 (15.1% of net)</span>
                                 </div>
                             </div>
                             <div class="flex items-center space-x-1">
+                                <button type="button" data-budget-lock="debt" aria-pressed="false" aria-label="Lock Debt repayment for automatic budget changes" title="Unlocked amounts may change during automatic budgeting." onclick="toggleBudgetSliderLock('debt')" class="flex h-9 w-9 items-center justify-center rounded text-slate-400 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <i class="fa-solid fa-lock-open" aria-hidden="true"></i>
+                                </button>
                                 <span class="text-xs text-slate-400">$</span>
-                                <input type="number" id="numDebt" value="140" min="0" max="1000" step="1" class="w-20 bg-slate-900 border border-purple-500/40 rounded px-2 py-1 text-right text-sm font-bold text-purple-400">
+                                <input type="number" id="numDebt" value="140" min="0" max="2000" step="0.01" class="w-20 bg-slate-900 border border-purple-500/40 rounded px-2 py-1 text-right text-sm font-bold text-purple-400">
                             </div>
                         </div>
-                        <input type="range" id="sliderDebt" value="140" min="0" max="400" step="1" class="w-full accent-purple-500 bg-slate-800 rounded-lg h-2">
+                        <input type="range" id="sliderDebt" value="140" min="0" max="2000" step="0.01" class="w-full accent-purple-500 bg-slate-800 rounded-lg h-2">
                     </div>
 
                     <!-- Tier 3 Badge -->
@@ -594,11 +612,14 @@
                                 <label for="sliderFun" class="font-semibold text-slate-200 text-sm">Fun & Entertainment</label>
                             </div>
                             <div class="flex items-center space-x-1">
+                                <button type="button" data-budget-lock="fun" aria-pressed="false" aria-label="Lock Fun & Entertainment for automatic budget changes" title="Unlocked amounts may change during automatic budgeting." onclick="toggleBudgetSliderLock('fun')" class="flex h-9 w-9 items-center justify-center rounded text-slate-400 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <i class="fa-solid fa-lock-open" aria-hidden="true"></i>
+                                </button>
                                 <span class="text-xs text-slate-400">$</span>
-                                <input type="number" id="numFun" value="0" min="0" max="1000" step="5" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-right text-sm font-bold text-amber-400">
+                                <input type="number" id="numFun" value="0" min="0" max="2000" step="0.01" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-right text-sm font-bold text-amber-400">
                             </div>
                         </div>
-                        <input type="range" id="sliderFun" value="0" min="0" max="300" step="5" class="w-full accent-amber-500 bg-slate-800 rounded-lg h-2">
+                        <input type="range" id="sliderFun" value="0" min="0" max="2000" step="0.01" class="w-full accent-amber-500 bg-slate-800 rounded-lg h-2">
                     </div>
 
                     <!-- Savings & Investments -->
@@ -609,11 +630,14 @@
                                 <label for="sliderSave" class="font-semibold text-slate-200 text-sm">Extra Savings & Holiday</label>
                             </div>
                             <div class="flex items-center space-x-1">
+                                <button type="button" data-budget-lock="save" aria-pressed="false" aria-label="Lock Extra Savings & Holiday for automatic budget changes" title="Unlocked amounts may change during automatic budgeting." onclick="toggleBudgetSliderLock('save')" class="flex h-9 w-9 items-center justify-center rounded text-slate-400 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <i class="fa-solid fa-lock-open" aria-hidden="true"></i>
+                                </button>
                                 <span class="text-xs text-slate-400">$</span>
-                                <input type="number" id="numSave" value="0" min="0" max="1000" step="5" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-right text-sm font-bold text-teal-400">
+                                <input type="number" id="numSave" value="0" min="0" max="2000" step="0.01" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-right text-sm font-bold text-teal-400">
                             </div>
                         </div>
-                        <input type="range" id="sliderSave" value="0" min="0" max="300" step="5" class="w-full accent-teal-500 bg-slate-800 rounded-lg h-2">
+                        <input type="range" id="sliderSave" value="0" min="0" max="2000" step="0.01" class="w-full accent-teal-500 bg-slate-800 rounded-lg h-2">
                     </div>
 
                     <!-- Anything Else -->
@@ -624,11 +648,14 @@
                                 <label for="sliderOther" class="font-semibold text-slate-200 text-sm">Anything Else / Misc</label>
                             </div>
                             <div class="flex items-center space-x-1">
+                                <button type="button" data-budget-lock="other" aria-pressed="false" aria-label="Lock Anything Else / Misc for automatic budget changes" title="Unlocked amounts may change during automatic budgeting." onclick="toggleBudgetSliderLock('other')" class="flex h-9 w-9 items-center justify-center rounded text-slate-400 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <i class="fa-solid fa-lock-open" aria-hidden="true"></i>
+                                </button>
                                 <span class="text-xs text-slate-400">$</span>
-                                <input type="number" id="numOther" value="0" min="0" max="1000" step="5" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-right text-sm font-bold text-sky-400">
+                                <input type="number" id="numOther" value="0" min="0" max="2000" step="0.01" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-right text-sm font-bold text-sky-400">
                             </div>
                         </div>
-                        <input type="range" id="sliderOther" value="0" min="0" max="300" step="5" class="w-full accent-sky-500 bg-slate-800 rounded-lg h-2">
+                        <input type="range" id="sliderOther" value="0" min="0" max="2000" step="0.01" class="w-full accent-sky-500 bg-slate-800 rounded-lg h-2">
                     </div>
 
                 </div>
@@ -687,8 +714,8 @@
                     <button id="quickAutoPrioritizeButton" onclick="applyAutoPrioritization()" title="Generate this week's budget using your saved debt target percentage." class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs py-2.5 px-4 rounded-xl font-semibold transition-colors">
                         Generate budget (15% debt target)
                     </button>
-                    <button onclick="clearAllSliders()" class="w-full bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-400 text-xs py-2.5 px-4 rounded-xl font-medium transition-colors">
-                        Clear Sliders
+                    <button onclick="clearAllSliders()" title="Clear only unlocked budget sliders." class="w-full bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-400 text-xs py-2.5 px-4 rounded-xl font-medium transition-colors">
+                        Clear Unlocked Sliders
                     </button>
                 </div>
 
@@ -957,7 +984,8 @@
             },
             weeklyBudgets: {},
             calendarExpenses: [],
-            sliders: { rent: 500, food: 50, debt: 140, fun: 0, save: 0, other: 0 }
+            sliders: { rent: 500, food: 50, debt: 140, fun: 0, save: 0, other: 0 },
+            sliderLocks: { rent: true, food: false, debt: false, fun: false, save: false, other: false }
         };
         const BUDGET_PRIORITY_OPTIONS = [
             { name: "Balanced", debtPct: 0.15, funPct: 0.40, savePct: 0.40, otherPct: 0.20 },
@@ -967,6 +995,23 @@
             { name: "No-debt savings-first", debtPct: 0, funPct: 0.20, savePct: 0.60, otherPct: 0.20 },
             { name: "No-debt flexible-first", debtPct: 0, funPct: 0.60, savePct: 0.20, otherPct: 0.20 }
         ];
+        const BUDGET_SLIDER_KEYS = ["rent", "food", "debt", "fun", "save", "other"];
+        const BUDGET_SLIDER_LABELS = {
+            rent: "Rent & Housing",
+            food: "Food & Groceries",
+            debt: "Debt repayment",
+            fun: "Fun & Entertainment",
+            save: "Extra Savings & Holiday",
+            other: "Anything Else / Misc"
+        };
+        const BUDGET_ALLOCATION_WEIGHTS = {
+            rent: 0.35,
+            food: 0.15,
+            debt: 0.15,
+            fun: 0.10,
+            save: 0.15,
+            other: 0.10
+        };
         let budgetPriorityOptionIndex = 0;
         const PROFILE_STORAGE_KEY = "nz-budget-planner-profile-v1";
         const CLOUD_VAULT_FORMAT = "nz-budget-planner-encrypted-profile-v1";
@@ -996,6 +1041,7 @@
             breakRules: { ...DEFAULT_PROFILE.breakRules },
             googleCalendar: { ...DEFAULT_PROFILE.googleCalendar },
             sliders: { ...DEFAULT_PROFILE.sliders },
+            sliderLocks: { ...DEFAULT_PROFILE.sliderLocks },
             calendarExpenses: []
         };
         let selectedWeekStart = null;
@@ -1408,8 +1454,7 @@
             currentProfile.hours = hours;
             const sliders = budget?.sliders || DEFAULT_PROFILE.sliders;
             Object.entries(sliders).forEach(([key, value]) => {
-                const slider = document.getElementById(`slider${key.charAt(0).toUpperCase()}${key.slice(1)}`);
-                if (slider) slider.value = value;
+                if (BUDGET_SLIDER_KEYS.includes(key)) setBudgetSliderValue(key, value);
             });
             updateCalculations(false);
         }
@@ -1614,40 +1659,216 @@
             saveUserProfile(true);
         }
 
+        function getCurrentWeeklyNetPay() {
+            const hours = Math.max(0, Number(document.getElementById("hoursInput").value) || 0);
+            const grossPay = hours * currentProfile.hourlyRate;
+            const paye = calculateWeeklyPAYE(grossPay, currentProfile.taxCode, currentProfile.ietcEligible).weeklyPAYE;
+            const studentLoan = calculateStudentLoan(grossPay, currentProfile.taxCode);
+            const kiwiSaver = Math.round(grossPay * currentProfile.kiwiSaverRate * 100) / 100;
+            const acc = Math.round(grossPay * currentProfile.accRate * 100) / 100;
+            return Math.max(0, Math.round((grossPay - paye - studentLoan - kiwiSaver - acc) * 100) / 100);
+        }
+
+        function getBudgetSliderValues() {
+            return Object.fromEntries(BUDGET_SLIDER_KEYS.map((key) => {
+                const suffix = key.charAt(0).toUpperCase() + key.slice(1);
+                const value = Number(document.getElementById(`slider${suffix}`).value);
+                return [key, Number.isFinite(value) ? Math.max(0, value) : 0];
+            }));
+        }
+
+        function getBudgetSliderLocks() {
+            return { ...DEFAULT_PROFILE.sliderLocks, ...(currentProfile.sliderLocks || {}) };
+        }
+
+        function setBudgetSliderValue(key, value) {
+            const suffix = key.charAt(0).toUpperCase() + key.slice(1);
+            const slider = document.getElementById(`slider${suffix}`);
+            const numberInput = document.getElementById(`num${suffix}`);
+            const amount = Math.max(0, Math.round((Number(value) || 0) * 100) / 100);
+            const max = Math.max(Number(slider.max) || 0, amount);
+            slider.max = String(max);
+            numberInput.max = String(max);
+            slider.value = amount.toFixed(2);
+            numberInput.value = amount.toFixed(2);
+        }
+
+        function getBudgetDistribution(keys, total, weights, fallbackWeights = BUDGET_ALLOCATION_WEIGHTS) {
+            const distribution = Object.fromEntries(keys.map((key) => [key, 0]));
+            if (!keys.length) return distribution;
+
+            const totalCents = Math.max(0, Math.round(total * 100));
+            if (totalCents === 0) return distribution;
+
+            let activeWeights = keys.map((key) => Math.max(0, Number(weights[key]) || 0));
+            let weightTotal = activeWeights.reduce((sum, weight) => sum + weight, 0);
+            if (weightTotal === 0) {
+                activeWeights = keys.map((key) => Math.max(0, Number(fallbackWeights[key]) || 0));
+                weightTotal = activeWeights.reduce((sum, weight) => sum + weight, 0);
+            }
+            if (weightTotal === 0) return null;
+
+            let allocatedCents = 0;
+            keys.forEach((key, index) => {
+                const cents = index === keys.length - 1
+                    ? totalCents - allocatedCents
+                    : Math.floor(totalCents * activeWeights[index] / weightTotal);
+                distribution[key] = cents / 100;
+                allocatedCents += cents;
+            });
+            return distribution;
+        }
+
+        function distributeBudgetAmount(keys, total, weights, fallbackWeights = BUDGET_ALLOCATION_WEIGHTS) {
+            const distribution = getBudgetDistribution(keys, total, weights, fallbackWeights);
+            if (!distribution) return false;
+            keys.forEach((key) => setBudgetSliderValue(key, distribution[key]));
+            return true;
+        }
+
+        function updateBudgetSliderLockButtons() {
+            const locks = getBudgetSliderLocks();
+            document.querySelectorAll("[data-budget-lock]").forEach((button) => {
+                const key = button.dataset.budgetLock;
+                if (!BUDGET_SLIDER_KEYS.includes(key)) return;
+                const locked = Boolean(locks[key]);
+                const action = locked ? "Unlock" : "Lock";
+                button.setAttribute("aria-pressed", String(locked));
+                button.setAttribute("aria-label", `${action} ${BUDGET_SLIDER_LABELS[key]} for automatic budget changes`);
+                button.title = locked
+                    ? "Locked amounts stay fixed during automatic budget changes."
+                    : "Unlocked amounts can rebalance during automatic budget changes.";
+                button.classList.toggle("text-amber-300", locked);
+                button.classList.toggle("text-slate-400", !locked);
+                const icon = button.querySelector("i");
+                if (icon) icon.className = `fa-solid ${locked ? "fa-lock" : "fa-lock-open"}`;
+            });
+        }
+
+        function toggleBudgetSliderLock(key) {
+            if (!BUDGET_SLIDER_KEYS.includes(key)) return;
+            const locks = getBudgetSliderLocks();
+            const currentlyUnlocked = BUDGET_SLIDER_KEYS.filter((sliderKey) => !locks[sliderKey]);
+            if (!locks[key] && currentlyUnlocked.length <= 1) {
+                showCloudAlert("Keep at least one budget slider unlocked so automatic budgets can balance the full take-home pay.", "warning");
+                return;
+            }
+
+            locks[key] = !locks[key];
+            currentProfile.sliderLocks = locks;
+            updateBudgetSliderLockButtons();
+            saveUserProfile(true);
+        }
+
+        function applyBudgetTargets(targets, { excludeKeys = [], fallbackWeights = BUDGET_ALLOCATION_WEIGHTS } = {}) {
+            const locks = getBudgetSliderLocks();
+            const currentValues = getBudgetSliderValues();
+            const excluded = new Set(excludeKeys);
+            const adjustableKeys = BUDGET_SLIDER_KEYS.filter((key) => !locks[key] && !excluded.has(key));
+            const fixedKeys = BUDGET_SLIDER_KEYS.filter((key) => !adjustableKeys.includes(key));
+            const calendarWeekly = renderCalendarExpenses();
+            const fixedTotal = calendarWeekly + fixedKeys.reduce((sum, key) => sum + currentValues[key], 0);
+            const available = Math.round((getCurrentWeeklyNetPay() - fixedTotal) * 100) / 100;
+
+            if (available < 0) {
+                distributeBudgetAmount(adjustableKeys, 0, {}, fallbackWeights);
+                return false;
+            }
+            if (!adjustableKeys.length) return available === 0;
+
+            const allocationWeights = Object.fromEntries(adjustableKeys.map((key) => [
+                key,
+                Math.max(0, Number(targets[key] ?? currentValues[key]) || 0)
+            ]));
+            const distributed = distributeBudgetAmount(adjustableKeys, available, allocationWeights, fallbackWeights);
+            if (!distributed) return false;
+
+            const allocated = calendarWeekly + BUDGET_SLIDER_KEYS.reduce((sum, key) => sum + getBudgetSliderValues()[key], 0);
+            return Math.round((getCurrentWeeklyNetPay() - allocated) * 100) === 0;
+        }
+
+        function rebalanceBudgetAfterManualChange(changedKey) {
+            if (!BUDGET_SLIDER_KEYS.includes(changedKey)) return;
+
+            const locks = getBudgetSliderLocks();
+            let values = getBudgetSliderValues();
+            const calendarWeekly = renderCalendarExpenses();
+            const netPay = getCurrentWeeklyNetPay();
+            const lockedOtherTotal = calendarWeekly + BUDGET_SLIDER_KEYS
+                .filter((key) => key !== changedKey && locks[key])
+                .reduce((sum, key) => sum + values[key], 0);
+            const maxChangedAmount = Math.max(0, Math.round((netPay - lockedOtherTotal) * 100) / 100);
+            if (values[changedKey] > maxChangedAmount) {
+                setBudgetSliderValue(changedKey, maxChangedAmount);
+                values = getBudgetSliderValues();
+            }
+
+            let adjustableKeys = BUDGET_SLIDER_KEYS.filter((key) => key !== changedKey && !locks[key]);
+            if (!adjustableKeys.length && !locks[changedKey]) adjustableKeys = [changedKey];
+            const fixedKeys = BUDGET_SLIDER_KEYS.filter((key) => !adjustableKeys.includes(key));
+            const fixedTotal = calendarWeekly + fixedKeys.reduce((sum, key) => sum + values[key], 0);
+            const available = Math.max(0, Math.round((netPay - fixedTotal) * 100) / 100);
+            const currentAdjustableTotal = adjustableKeys.reduce((sum, key) => sum + values[key], 0);
+            const targets = { ...values };
+
+            if (available > currentAdjustableTotal) {
+                const extra = getBudgetDistribution(
+                    adjustableKeys,
+                    available - currentAdjustableTotal,
+                    BUDGET_ALLOCATION_WEIGHTS
+                );
+                if (extra) adjustableKeys.forEach((key) => { targets[key] += extra[key]; });
+            }
+
+            applyBudgetTargets(targets, {
+                excludeKeys: adjustableKeys.includes(changedKey) ? [] : [changedKey]
+            });
+        }
+
         function setDefaultAllocations({
             debtPct = currentProfile.debtDefaultPct,
             funPct = 0.40,
             savePct = 0.40,
             otherPct = 0.20
         } = {}) {
-            const hours = parseFloat(document.getElementById('hoursInput').value) || 0;
-            const grossPay = hours * currentProfile.hourlyRate;
-            const paye = calculateWeeklyPAYE(grossPay, currentProfile.taxCode, currentProfile.ietcEligible).weeklyPAYE;
-            const sl = calculateStudentLoan(grossPay, currentProfile.taxCode);
-            const ks = Math.round(grossPay * currentProfile.kiwiSaverRate * 100) / 100;
-            const acc = Math.round(grossPay * currentProfile.accRate * 100) / 100;
-            const netPay = Math.max(0, grossPay - (paye + sl + ks + acc));
-
-            const rent = parseFloat(document.getElementById('sliderRent').value) || 0;
-            const food = 50;
+            const values = getBudgetSliderValues();
+            const locks = getBudgetSliderLocks();
+            const netPay = getCurrentWeeklyNetPay();
             const calendarWeekly = renderCalendarExpenses();
-            const debtTarget = Math.min(netPay * debtPct, Math.max(0, netPay - rent - food - calendarWeekly));
-            const remaining = Math.max(0, netPay - rent - food - calendarWeekly - debtTarget);
-            const fun = Math.round((remaining * funPct) * 100) / 100;
-            const save = Math.round((remaining * savePct) * 100) / 100;
-            const other = Math.round((remaining * otherPct) * 100) / 100;
-
-            document.getElementById('sliderFood').value = food;
-            document.getElementById('sliderDebt').value = debtTarget;
-            document.getElementById('sliderFun').value = fun;
-            document.getElementById('sliderSave').value = save;
-            document.getElementById('sliderOther').value = other;
+            const rent = values.rent;
+            const food = locks.food ? values.food : 50;
+            const debt = locks.debt
+                ? values.debt
+                : Math.min(netPay * debtPct, Math.max(0, netPay - rent - food - calendarWeekly));
+            const lockedFlexible = ["fun", "save", "other"]
+                .filter((key) => locks[key])
+                .reduce((sum, key) => sum + values[key], 0);
+            const flexibleAvailable = Math.max(0, netPay - rent - food - calendarWeekly - debt - lockedFlexible);
+            const flexibleKeys = ["fun", "save", "other"].filter((key) => !locks[key]);
+            const flexibleTargets = { fun: funPct, save: savePct, other: otherPct };
+            const noDebtFallbackWeights = debtPct === 0
+                ? { ...BUDGET_ALLOCATION_WEIGHTS, debt: 0 }
+                : BUDGET_ALLOCATION_WEIGHTS;
+            const targets = { ...values, rent, food, debt };
+            const flexibleDistribution = getBudgetDistribution(
+                flexibleKeys,
+                flexibleAvailable,
+                flexibleTargets,
+                { fun: funPct, save: savePct, other: otherPct }
+            );
+            if (flexibleDistribution) Object.assign(targets, flexibleDistribution);
+            return applyBudgetTargets(targets, { fallbackWeights: noDebtFallbackWeights });
         }
 
         function applyAutoPrioritization() {
-            setDefaultAllocations();
+            const balanced = setDefaultAllocations();
             updateCalculations();
-            showCloudAlert(`Budget generated using your saved ${Math.round(currentProfile.debtDefaultPct * 100)}% debt target. Your debt setting was not changed.`, "success");
+            showCloudAlert(
+                balanced
+                    ? `Budget generated using your saved ${Math.round(currentProfile.debtDefaultPct * 100)}% debt target where Debt was unlocked. Locked sliders were preserved; unlocked sliders use all available pay.`
+                    : "The budget could not reach zero because the locked amounts leave no feasible unlocked allocation. Unlock a slider or reduce locked amounts.",
+                balanced ? "success" : "warning"
+            );
         }
 
         function getBudgetPriorityOptionLabel(option) {
@@ -1661,11 +1882,20 @@
 
         function cycleBudgetPriority() {
             const option = BUDGET_PRIORITY_OPTIONS[budgetPriorityOptionIndex];
-            setDefaultAllocations(option);
+            const balanced = setDefaultAllocations(option);
             updateCalculations();
             budgetPriorityOptionIndex = (budgetPriorityOptionIndex + 1) % BUDGET_PRIORITY_OPTIONS.length;
             updateBudgetPriorityCycleLabel();
-            showCloudAlert(`${option.name} preset applied to this week's sliders: ${Math.round(option.debtPct * 100)}% debt. Your saved ${Math.round(currentProfile.debtDefaultPct * 100)}% setting was unchanged.`, "success");
+            const debtIsLocked = getBudgetSliderLocks().debt;
+            const lockedDebtConflictsWithPreset = option.debtPct === 0 && debtIsLocked && getBudgetSliderValues().debt > 0;
+            showCloudAlert(
+                balanced && lockedDebtConflictsWithPreset
+                    ? `${option.name} could not set debt to $0 because the Debt slider is locked at $${getBudgetSliderValues().debt.toFixed(2)}. The remaining unlocked sliders were balanced.`
+                    : balanced
+                    ? `${option.name} preset applied and balanced to $0 remaining. Your saved ${Math.round(currentProfile.debtDefaultPct * 100)}% debt target was unchanged.`
+                    : "The preset could not reach zero because the locked amounts leave no feasible unlocked allocation. Unlock a slider or reduce locked amounts.",
+                balanced && !lockedDebtConflictsWithPreset ? "success" : "warning"
+            );
         }
 
         function updateCalculations(saveChanges = true) {
@@ -1692,6 +1922,14 @@
             const save = parseFloat(document.getElementById('sliderSave').value) || 0;
             const other = parseFloat(document.getElementById('sliderOther').value) || 0;
 
+            BUDGET_SLIDER_KEYS.forEach((key) => {
+                const suffix = key.charAt(0).toUpperCase() + key.slice(1);
+                const amount = { rent, food, debt, fun, save, other }[key];
+                const max = Math.max(netPay, amount);
+                document.getElementById(`slider${suffix}`).max = String(max);
+                document.getElementById(`num${suffix}`).max = String(max);
+            });
+
             document.getElementById('numRent').value = rent;
             document.getElementById('numFood').value = food;
             document.getElementById('numDebt').value = debt;
@@ -1700,7 +1938,7 @@
             document.getElementById('numOther').value = other;
 
             const totalAllocated = rent + food + calendarWeekly + debt + fun + save + other;
-            const unallocated = netPay - totalAllocated;
+            const unallocated = Math.round((netPay - totalAllocated) * 100) / 100;
 
             currentProfile.sliders = { rent, food, debt, fun, save, other };
             saveSelectedWeekBudget(saveChanges);
@@ -1735,7 +1973,7 @@
             document.getElementById('effectiveTaxRate').innerText = `Effective deductions rate: ${effTax}%`;
             const debtDefaultPercent = Math.round(currentProfile.debtDefaultPct * 100);
             document.getElementById('budgetPriorityMethodSummary').innerText =
-                `Auto-fill uses your saved ${debtDefaultPercent}% debt target. Presets change this week's budget sliders only.`;
+                `Auto-fill uses your saved ${debtDefaultPercent}% debt target when Debt is unlocked. Presets do not change Settings. Locked sliders stay fixed; unlocked sliders balance to $0 when possible.`;
             document.getElementById('debtPriorityHeading').innerText =
                 "Tier 2: Debt repayment this week";
             document.getElementById('quickAutoPrioritizeButton').innerText =
@@ -1801,6 +2039,13 @@
                     Number.isFinite(Number(saved.weeklyRent)) &&
                     Number(saved.weeklyRent) >= 0;
                 const savedSliders = { ...DEFAULT_PROFILE.sliders, ...(saved.sliders || {}) };
+                const savedSliderLocks = saved.sliderLocks && typeof saved.sliderLocks === "object" && !Array.isArray(saved.sliderLocks)
+                    ? saved.sliderLocks
+                    : {};
+                const normalizedSliderLocks = { ...DEFAULT_PROFILE.sliderLocks };
+                BUDGET_SLIDER_KEYS.forEach((key) => {
+                    if (typeof savedSliderLocks[key] === "boolean") normalizedSliderLocks[key] = savedSliderLocks[key];
+                });
                 const weeklyBudgets = saved.weeklyBudgets && typeof saved.weeklyBudgets === "object" && !Array.isArray(saved.weeklyBudgets)
                     ? { ...saved.weeklyBudgets }
                     : {};
@@ -1855,6 +2100,7 @@
                     },
                     weeklyBudgets,
                     sliders: savedSliders,
+                    sliderLocks: normalizedSliderLocks,
                     calendarExpenses: Array.isArray(saved.calendarExpenses)
                         ? saved.calendarExpenses.filter((goal) => goal && typeof goal === "object")
                         : []
@@ -1984,6 +2230,7 @@
                 googleCalendar: { ...DEFAULT_PROFILE.googleCalendar },
                 weeklyBudgets: {},
                 sliders: { ...DEFAULT_PROFILE.sliders },
+                sliderLocks: { ...DEFAULT_PROFILE.sliderLocks },
                 calendarExpenses: []
             };
         }
@@ -2950,9 +3197,9 @@
 
             const sliders = weekBudget?.sliders || currentProfile.sliders || DEFAULT_PROFILE.sliders;
             Object.entries(sliders).forEach(([key, value]) => {
-                const slider = document.getElementById(`slider${key.charAt(0).toUpperCase()}${key.slice(1)}`);
-                if (slider) slider.value = value;
+                if (BUDGET_SLIDER_KEYS.includes(key)) setBudgetSliderValue(key, value);
             });
+            updateBudgetSliderLockButtons();
             updateCalculations(false);
         }
 
@@ -3091,34 +3338,38 @@ ${categoryRows}
         }
 
         function applyMultiplierPresets() {
-            const grossPay = (parseFloat(document.getElementById('hoursInput').value) || 0) * currentProfile.hourlyRate;
-            const paye = calculateWeeklyPAYE(grossPay, currentProfile.taxCode, currentProfile.ietcEligible).weeklyPAYE;
-            const studentLoan = calculateStudentLoan(grossPay, currentProfile.taxCode);
-            const kiwiSaver = Math.round(grossPay * currentProfile.kiwiSaverRate * 100) / 100;
-            const acc = Math.round(grossPay * currentProfile.accRate * 100) / 100;
-            const netPay = Math.max(0, grossPay - paye - studentLoan - kiwiSaver - acc);
-            const committed = parseFloat(document.getElementById('sliderRent').value || 0)
-                + parseFloat(document.getElementById('sliderFood').value || 0)
-                + renderCalendarExpenses()
-                + parseFloat(document.getElementById('sliderDebt').value || 0);
-            const remaining = Math.max(0, netPay - committed);
-
-            document.getElementById('sliderFun').value = Math.round(remaining * 0.40 * 100) / 100;
-            document.getElementById('sliderSave').value = Math.round(remaining * 0.40 * 100) / 100;
-            document.getElementById('sliderOther').value = Math.round(remaining * 0.20 * 100) / 100;
+            const values = getBudgetSliderValues();
+            const locks = getBudgetSliderLocks();
+            const lockedFlexible = ["fun", "save", "other"]
+                .filter((key) => locks[key])
+                .reduce((sum, key) => sum + values[key], 0);
+            const remaining = Math.max(0, getCurrentWeeklyNetPay()
+                - values.rent - values.food - renderCalendarExpenses() - values.debt - lockedFlexible);
+            const flexibleKeys = ["fun", "save", "other"].filter((key) => !locks[key]);
+            const targets = { ...values };
+            const flexibleDistribution = getBudgetDistribution(
+                flexibleKeys,
+                remaining,
+                { fun: 0.40, save: 0.40, other: 0.20 }
+            );
+            if (flexibleDistribution) Object.assign(targets, flexibleDistribution);
+            const balanced = applyBudgetTargets(targets);
             updateCalculations();
-            showCloudAlert("Flexible money split: 40% fun, 40% savings, and 20% other.", "info");
+            showCloudAlert(
+                balanced
+                    ? "The 40/40/20 split was applied to unlocked sliders and balanced to $0 remaining."
+                    : "The split could not reach zero because the locked amounts leave no feasible unlocked allocation.",
+                balanced ? "success" : "warning"
+            );
         }
 
         function clearAllSliders() {
-            document.getElementById('sliderRent').value = 0;
-            document.getElementById('sliderFood').value = 0;
-            document.getElementById('sliderDebt').value = 0;
-            document.getElementById('sliderFun').value = 0;
-            document.getElementById('sliderSave').value = 0;
-            document.getElementById('sliderOther').value = 0;
+            const locks = getBudgetSliderLocks();
+            BUDGET_SLIDER_KEYS.forEach((key) => {
+                if (!locks[key]) setBudgetSliderValue(key, 0);
+            });
             updateCalculations();
-            showCloudAlert("Cleared category sliders", "info");
+            showCloudAlert("Cleared unlocked budget sliders. Locked amounts were preserved.", "info");
         }
 
         function setHours(hrs) {
@@ -3158,20 +3409,23 @@ ${categoryRows}
                 });
             }
 
-            const sliderKeys = ['Rent', 'Food', 'Debt', 'Fun', 'Save', 'Other'];
-            sliderKeys.forEach(key => {
-                const slider = document.getElementById(`slider${key}`);
-                const num = document.getElementById(`num${key}`);
+            BUDGET_SLIDER_KEYS.forEach((key) => {
+                const suffix = key.charAt(0).toUpperCase() + key.slice(1);
+                const slider = document.getElementById(`slider${suffix}`);
+                const num = document.getElementById(`num${suffix}`);
 
                 if (slider && num) {
-                    slider.addEventListener('input', (e) => {
-                        num.value = e.target.value;
+                    const handleBudgetChange = (source) => {
+                        if (source.value === "" || !Number.isFinite(source.valueAsNumber)) return;
+                        setBudgetSliderValue(key, source.valueAsNumber);
+                        rebalanceBudgetAfterManualChange(key);
                         updateCalculations();
-                    });
+                    };
 
-                    num.addEventListener('input', (e) => {
-                        slider.value = e.target.value;
-                        updateCalculations();
+                    slider.addEventListener('input', () => handleBudgetChange(slider));
+                    num.addEventListener('input', () => handleBudgetChange(num));
+                    num.addEventListener('change', () => {
+                        if (num.value === "") num.value = slider.value;
                     });
                 }
             });
