@@ -178,6 +178,13 @@ indexing, verify the custom domain in Google Search Console and submit that
 sitemap. Search ranking and timing are controlled by Google and cannot be
 guaranteed.
 
+## Build styles
+
+Tailwind CSS is compiled into [`assets/tailwind.css`](./assets/tailwind.css),
+which GitHub Pages serves as a local stylesheet. After changing Tailwind
+classes or configuration, install Node.js dependencies with `npm install`,
+then run `npm run build:css` and commit the regenerated stylesheet.
+
 ## Publish with GitHub Pages
 
 The site is published from the `webpage` branch and the repository root:
