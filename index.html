@@ -102,7 +102,7 @@
     <!-- Header Navigation -->
     <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50 backdrop-blur-md bg-opacity-90">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col gap-3 py-3 sm:h-16 sm:flex-row sm:items-center sm:justify-between sm:py-0">
+            <div class="flex items-center justify-between gap-3 py-3 sm:h-16 sm:py-0">
                 <div class="flex items-center space-x-3">
                     <div class="p-2 bg-blue-600/20 text-blue-400 rounded-lg border border-blue-500/30">
                         <i class="fa-solid fa-calculator text-xl"></i>
@@ -113,19 +113,58 @@
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-start gap-2 sm:justify-end">
-                    <span id="cloudAuthStatus" class="text-[11px] text-slate-400" aria-live="polite">Cloud sync not configured</span>
-                    <button id="cloudAuthButton" onclick="toggleCloudAuth()" disabled class="bg-blue-600/25 hover:bg-blue-600/40 border border-blue-500/40 text-blue-200 text-xs px-3 py-1.5 rounded-lg font-medium transition-colors disabled:opacity-50">
-                        Sign in with Google
-                    </button>
-                    <button onclick="saveUserProfile()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center space-x-1">
-                        <i class="fa-solid fa-floppy-disk"></i>
-                        <span>Save on this device</span>
-                    </button>
-                </div>
+                <button id="plannerMenuButton" type="button" aria-controls="plannerMenu" aria-expanded="false" aria-label="Open planner menu" onclick="openPlannerMenu()" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-slate-200 transition-colors hover:border-blue-500/50 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <i class="fa-solid fa-bars text-lg" aria-hidden="true"></i>
+                </button>
             </div>
         </div>
     </header>
+
+    <div id="plannerMenuBackdrop" class="fixed inset-0 z-[60] hidden bg-slate-950/70 backdrop-blur-sm">
+        <button type="button" aria-label="Close planner menu" onclick="closePlannerMenu()" class="absolute inset-0 h-full w-full cursor-default"></button>
+    </div>
+    <aside id="plannerMenu" role="dialog" aria-modal="true" aria-labelledby="plannerMenuTitle" aria-hidden="true" inert class="fixed inset-y-0 right-0 z-[61] flex w-80 max-w-[calc(100vw-1rem)] translate-x-full flex-col overflow-y-auto border-l border-slate-700 bg-slate-900 p-5 shadow-2xl transition-transform duration-300">
+        <div class="flex items-start justify-between border-b border-slate-800 pb-4">
+            <div>
+                <h2 id="plannerMenuTitle" class="text-lg font-bold text-white">Planner menu</h2>
+                <p class="mt-1 text-xs text-slate-400">Save and account options</p>
+            </div>
+            <button type="button" aria-label="Close planner menu" onclick="closePlannerMenu()" class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div class="mt-5 space-y-3">
+            <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Cloud account</p>
+                <p id="cloudAuthStatus" class="mt-1 text-sm text-slate-300" aria-live="polite">Cloud sync not configured</p>
+                <button id="cloudAuthButton" type="button" onclick="toggleCloudAuth()" disabled class="mt-3 w-full rounded-lg border border-blue-500/40 bg-blue-600/25 px-3 py-2 text-sm font-medium text-blue-200 transition-colors hover:bg-blue-600/40 disabled:opacity-50">
+                    Sign in with Google
+                </button>
+            </div>
+
+            <button type="button" onclick="saveUserProfile(); closePlannerMenu()" class="flex w-full items-center gap-3 rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-left text-sm font-medium text-slate-100 transition-colors hover:bg-slate-700">
+                <i class="fa-solid fa-floppy-disk text-blue-300" aria-hidden="true"></i>
+                <span>Save on this device</span>
+            </button>
+
+            <button id="forgetVaultDeviceButton" type="button" onclick="forgetRememberedCloudVaultKey()" class="hidden w-full rounded-xl border border-slate-700 px-4 py-3 text-left text-sm text-slate-300 transition-colors hover:bg-slate-800 hover:text-white">
+                Forget vault unlock on this device
+            </button>
+        </div>
+
+        <div class="mt-auto border-t border-slate-800 pt-4">
+            <p class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Data controls</p>
+            <div class="relative group">
+                <button id="deleteSavedDataButton" type="button" onclick="deleteAllSavedData()" aria-describedby="deleteDataTooltip" class="w-full rounded-xl border border-rose-700/70 px-4 py-3 text-left text-sm font-medium text-rose-300 transition-colors hover:bg-rose-950/60 hover:text-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:cursor-wait disabled:opacity-60">
+                    Delete all saved data
+                </button>
+                <span id="deleteDataTooltip" role="tooltip" class="pointer-events-none absolute bottom-full right-0 z-50 mb-2 w-72 rounded-lg border border-slate-700 bg-slate-950 p-3 text-left text-xs leading-5 text-slate-200 opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                    Removes planner data saved in this browser and, when signed in, your current account's Firebase profile. If signed out, cloud data remains until you sign in and delete it.
+                </span>
+            </div>
+        </div>
+    </aside>
 
     <!-- Main Content Container -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
@@ -210,15 +249,21 @@
                 <div class="space-y-4">
                     <div class="flex items-center justify-between">
                         <h2 class="font-bold text-base text-slate-100">Step 1: Weekly Hours</h2>
-                        <span id="rateBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">$30.00 / hr</span>
                     </div>
 
-                    <div>
-                        <label for="hoursInput" class="block text-xs text-slate-400 mb-1.5">Hours for selected week</label>
-                        <input type="number" id="hoursInput" value="40" min="0" max="100" step="0.5"
-                            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-lg font-bold text-white focus:outline-none focus:border-blue-500">
-                        <p class="mt-1 text-[11px] text-slate-500">Editable manual hours for any week; syncing shifts recalculates the total.</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="hoursInput" class="block text-xs text-slate-400 mb-1.5">Hours this week</label>
+                            <input type="number" id="hoursInput" value="40" min="0" max="100" step="0.5"
+                                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-lg font-bold text-white focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="hourlyRateInput" class="block text-xs text-slate-400 mb-1.5">Hourly rate ($ NZD)</label>
+                            <input type="number" id="hourlyRateInput" value="30" min="0" step="0.05" inputmode="decimal"
+                                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-lg font-bold text-white focus:outline-none focus:border-blue-500">
+                        </div>
                     </div>
+                    <p class="-mt-2 text-[11px] text-slate-500">Enter paid hours manually, or sync shifts to total hours after unpaid breaks.</p>
 
                     <div class="grid grid-cols-5 gap-1.5">
                         <button onclick="setHours(15)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg text-xs font-medium">15h</button>
@@ -568,14 +613,7 @@
             <span>NZ Pay &amp; Budget Planner</span>
             <div class="flex flex-wrap items-center gap-4">
                 <a href="/privacy.html" class="text-blue-300 hover:text-blue-200 underline">Privacy Policy</a>
-                <div class="relative group">
-                    <button id="deleteSavedDataButton" type="button" onclick="deleteAllSavedData()" aria-describedby="deleteDataTooltip" class="rounded-lg border border-rose-700/70 px-3 py-1.5 text-rose-300 hover:bg-rose-950/60 hover:text-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:cursor-wait disabled:opacity-60">
-                        Delete all saved data
-                    </button>
-                    <span id="deleteDataTooltip" role="tooltip" class="pointer-events-none absolute bottom-full right-0 z-50 mb-2 w-72 rounded-lg border border-slate-700 bg-slate-950 p-3 text-left text-xs leading-5 text-slate-200 opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-                        Removes planner data saved in this browser and, when signed in, your current account's Firebase profile. If signed out, cloud data remains until you sign in and delete it.
-                    </span>
-                </div>
+                <span>Open the menu for save, account and data controls.</span>
             </div>
         </div>
     </footer>
@@ -587,23 +625,27 @@
             <form id="cloudVaultForm" onsubmit="handleCloudVaultSubmit(event)" class="mt-5 space-y-4">
                 <div id="cloudVaultCredentials" class="space-y-3">
                     <div>
-                        <label id="cloudVaultSecretLabel" for="cloudVaultSecret" class="block text-sm font-medium text-slate-200">Vault passphrase</label>
-                        <input id="cloudVaultSecret" type="password" autocomplete="off" maxlength="256" required class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-blue-500 focus:outline-none">
+                        <label id="cloudVaultSecretLabel" for="cloudVaultSecret" class="block text-sm font-medium text-slate-200">Vault password</label>
+                        <input id="cloudVaultSecret" name="vault-password" type="password" autocomplete="current-password" maxlength="256" required class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-blue-500 focus:outline-none">
                         <p id="cloudVaultSecretHint" class="mt-1 text-xs text-slate-400"></p>
                     </div>
                     <div id="cloudVaultConfirmGroup" class="hidden">
-                        <label for="cloudVaultConfirm" class="block text-sm font-medium text-slate-200">Confirm passphrase</label>
-                        <input id="cloudVaultConfirm" type="password" autocomplete="new-password" maxlength="256" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-blue-500 focus:outline-none">
+                        <label for="cloudVaultConfirm" class="block text-sm font-medium text-slate-200">Confirm password</label>
+                        <input id="cloudVaultConfirm" name="vault-password-confirm" type="password" autocomplete="new-password" maxlength="256" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-blue-500 focus:outline-none">
                     </div>
                 </div>
+                <label id="cloudVaultRememberLabel" class="flex items-start gap-2 rounded-lg border border-slate-800 bg-slate-950/60 p-3 text-xs leading-5 text-slate-300">
+                    <input id="cloudVaultRememberDevice" type="checkbox" class="mt-1 accent-blue-500">
+                    <span><strong class="text-slate-100">Remember this device</strong><br>Stores a non-exportable unlock key in this browser, not your password. Only use on a trusted device.</span>
+                </label>
                 <div id="cloudVaultRecoveryPanel" class="hidden rounded-xl border border-amber-700/70 bg-amber-950/30 p-4">
                     <p class="text-sm font-semibold text-amber-200">Save your one-time recovery key</p>
-                    <p class="mt-1 text-xs leading-5 text-amber-100/80">It is shown only once and is not sent to Firebase. Store it somewhere private and separate from your passphrase.</p>
+                    <p class="mt-1 text-xs leading-5 text-amber-100/80">It is shown only once and is not sent to Firebase. Store it somewhere private and separate from your password.</p>
                     <code id="cloudVaultRecoveryKey" class="mt-3 block select-all break-all rounded-lg bg-slate-950 p-3 text-sm text-white"></code>
                     <button type="button" onclick="copyCloudVaultRecoveryKey()" class="mt-2 rounded-lg border border-amber-700 px-3 py-1.5 text-xs text-amber-100 hover:bg-amber-900/50">Copy recovery key</button>
                     <label class="mt-3 flex items-start gap-2 text-xs leading-5 text-slate-200">
                         <input id="cloudVaultRecoverySaved" type="checkbox" class="mt-1">
-                        <span>I have saved this recovery key. I understand the profile cannot be recovered if I lose both it and my passphrase.</span>
+                        <span>I have saved this recovery key. I understand the profile cannot be recovered if I lose both it and my password.</span>
                     </label>
                 </div>
                 <p id="cloudVaultError" role="alert" class="hidden rounded-lg border border-rose-800 bg-rose-950/50 p-3 text-sm text-rose-200"></p>
@@ -627,25 +669,19 @@
                 <i class="fa-solid fa-sliders text-blue-400"></i>
                 <span>Pay & Tax Settings</span>
             </h3>
-            <p id="profileModalDescription" class="text-xs text-slate-400 mb-5">Configure hourly pay rate, NZ tax code, KiwiSaver, and default debt priority.</p>
+            <p id="profileModalDescription" class="text-xs text-slate-400 mb-5">Configure NZ tax code, KiwiSaver, and default debt priority.</p>
 
             <form id="profileForm" onsubmit="handleProfileSubmit(event)" class="space-y-4 text-xs">
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label for="cfgHourlyRate" class="block text-slate-300 font-medium mb-1">Hourly Rate ($ NZD)</label>
-                        <input type="number" id="cfgHourlyRate" step="0.05" min="0" placeholder="e.g. 30.00" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
-                    </div>
-                    <div>
-                        <label for="cfgTaxCode" class="block text-slate-300 font-medium mb-1">Tax Code</label>
-                        <select id="cfgTaxCode" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
-                            <option value="ME SL">ME SL</option>
-                            <option value="ME">ME</option>
-                            <option value="M SL">M SL</option>
-                            <option value="M">M</option>
-                            <option value="S SL">S SL</option>
-                            <option value="S">S</option>
-                        </select>
-                    </div>
+                <div>
+                    <label for="cfgTaxCode" class="block text-slate-300 font-medium mb-1">Tax Code</label>
+                    <select id="cfgTaxCode" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-blue-500">
+                        <option value="ME SL">ME SL</option>
+                        <option value="ME">ME</option>
+                        <option value="M SL">M SL</option>
+                        <option value="M">M</option>
+                        <option value="S SL">S SL</option>
+                        <option value="S">S</option>
+                    </select>
                 </div>
 
                 <div>
@@ -837,6 +873,8 @@
         const PROFILE_STORAGE_KEY = "nz-budget-planner-profile-v1";
         const CLOUD_VAULT_FORMAT = "nz-budget-planner-encrypted-profile-v1";
         const CLOUD_VAULT_KDF_ITERATIONS = 600000;
+        const CLOUD_VAULT_DEVICE_DB = "nz-budget-planner-vault-device-keys";
+        const CLOUD_VAULT_DEVICE_STORE = "remembered-keys";
         const FIREBASE_CONFIG = {
             apiKey: "AIzaSyBy_5_1dRmhN7C6cqN93UagglYR2LelLUY",
             authDomain: "user-ids-for-budget-planner.firebaseapp.com",
@@ -884,6 +922,58 @@
         const pendingCloudWrites = new Set();
         let clearCloudProfileCacheOnSignOut = false;
         let isInitialSettingsSetup = false;
+        let plannerMenuReturnFocus = null;
+
+        function openPlannerMenu() {
+            const menu = document.getElementById("plannerMenu");
+            const trigger = document.getElementById("plannerMenuButton");
+            plannerMenuReturnFocus = document.activeElement;
+            document.getElementById("plannerMenuBackdrop").classList.remove("hidden");
+            menu.removeAttribute("inert");
+            menu.setAttribute("aria-hidden", "false");
+            trigger.setAttribute("aria-expanded", "true");
+            document.body.classList.add("overflow-hidden");
+            window.requestAnimationFrame(() => menu.classList.remove("translate-x-full"));
+            setTimeout(() => menu.querySelector("button:not(:disabled)")?.focus(), 0);
+        }
+
+        function closePlannerMenu() {
+            const menu = document.getElementById("plannerMenu");
+            const wasOpen = menu.getAttribute("aria-hidden") === "false";
+            menu.classList.add("translate-x-full");
+            menu.setAttribute("aria-hidden", "true");
+            menu.setAttribute("inert", "");
+            document.getElementById("plannerMenuBackdrop").classList.add("hidden");
+            document.getElementById("plannerMenuButton").setAttribute("aria-expanded", "false");
+            document.body.classList.remove("overflow-hidden");
+            if (wasOpen && plannerMenuReturnFocus instanceof HTMLElement) {
+                plannerMenuReturnFocus.focus();
+            }
+            plannerMenuReturnFocus = null;
+        }
+
+        function handlePlannerMenuKeydown(event) {
+            const menu = document.getElementById("plannerMenu");
+            if (menu.getAttribute("aria-hidden") !== "false") return;
+            if (event.key === "Escape") {
+                event.preventDefault();
+                closePlannerMenu();
+                return;
+            }
+            if (event.key !== "Tab") return;
+            const focusable = [...menu.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])')]
+                .filter((element) => element.getClientRects().length > 0);
+            if (!focusable.length) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
 
         function calculateAnnualIncomeTax(annualIncome) {
             let remainingIncome = Math.max(0, Number(annualIncome) || 0);
@@ -1538,7 +1628,6 @@
 
             document.getElementById('summaryTaxCode').innerText = currentProfile.taxCode;
             document.getElementById('summaryKS').innerText = `${(currentProfile.kiwiSaverRate * 100).toFixed(0)}%`;
-            document.getElementById('rateBadge').innerText = `$${currentProfile.hourlyRate.toFixed(2)} / hr`;
             if (saveChanges) saveUserProfile(true);
         }
 
@@ -1591,6 +1680,10 @@
                     ...saved,
                     username: "local",
                     settingsConfigured: saved.settingsConfigured === true,
+                    hourlyRate: saved.hourlyRate !== null && saved.hourlyRate !== "" &&
+                        Number.isFinite(Number(saved.hourlyRate)) && Number(saved.hourlyRate) >= 0
+                        ? Number(saved.hourlyRate)
+                        : DEFAULT_PROFILE.hourlyRate,
                     weeklyRent: Number.isFinite(Number(saved.weeklyRent)) && saved.weeklyRent !== null && saved.weeklyRent !== ""
                         ? Math.max(0, Number(saved.weeklyRent))
                         : DEFAULT_PROFILE.weeklyRent,
@@ -1635,6 +1728,7 @@
         }
 
         async function deleteAllSavedData() {
+            closePlannerMenu();
             if (isDeletingSavedData) return;
             const userToDelete = cloudUser;
             const confirmation = userToDelete
@@ -1675,6 +1769,7 @@
             }
 
             let localStorageError = null;
+            let rememberedKeyError = null;
             try {
                 Object.keys(localStorage)
                     .filter((key) => key === PROFILE_STORAGE_KEY || key.startsWith(`${PROFILE_STORAGE_KEY}:uid:`))
@@ -1682,6 +1777,12 @@
             } catch (error) {
                 localStorageError = error;
                 console.error("Could not remove all local planner profiles:", error);
+            }
+            try {
+                await clearRememberedCloudVaultKeys();
+            } catch (error) {
+                rememberedKeyError = error;
+                console.error("Could not remove remembered vault keys from this device:", error);
             }
 
             clearCloudProfileCacheOnSignOut = false;
@@ -1708,8 +1809,9 @@
 
             isDeletingSavedData = false;
             if (button) button.disabled = false;
-            if (localStorageError) {
-                showCloudAlert(`The cloud profile was deleted${userToDelete ? " and you were signed out" : ""}, but the browser could not remove all local copies. Clear this site's browser storage manually. ${localStorageError.message}`, "error");
+            if (localStorageError || rememberedKeyError) {
+                const errors = [localStorageError, rememberedKeyError].filter(Boolean).map((error) => error.message).join(" ");
+                showCloudAlert(`Planner data was deleted${userToDelete ? " and you were signed out" : ""}, but some browser data could not be removed. Clear this site's browser storage manually. ${errors}`, "error");
             } else if (userToDelete) {
                 showCloudAlert("Your Firebase profile and planner data saved in this browser were deleted. Your Google account and Calendar permissions were not changed.", "success");
             } else {
@@ -1741,13 +1843,35 @@
         function updateCloudAuthUI() {
             const button = document.getElementById("cloudAuthButton");
             const status = document.getElementById("cloudAuthStatus");
+            const forgetButton = document.getElementById("forgetVaultDeviceButton");
             if (!button || !status) return;
 
             button.disabled = !firebaseAuth;
             button.textContent = cloudUser ? "Sign out" : "Sign in with Google";
+            if (forgetButton) forgetButton.classList.toggle("hidden", !cloudUser || !window.indexedDB);
             status.textContent = cloudUser
                 ? `Signed in: ${cloudUser.email || "Google account"}`
                 : (isFirebaseConfigured() ? "Not signed in — saving on this device" : "Add Firebase web config to enable cloud sync");
+        }
+
+        async function forgetRememberedCloudVaultKey() {
+            closePlannerMenu();
+            if (!cloudUser) {
+                showCloudAlert("Sign in to the account before removing its remembered vault unlock from this device.", "warning");
+                return;
+            }
+            if (!window.confirm("Forget this account's vault unlock on this device? You will need your vault password or recovery key after the next reload or sign-in.")) return;
+            const button = document.getElementById("forgetVaultDeviceButton");
+            if (button) button.disabled = true;
+            try {
+                await updateRememberedCloudVaultKey(cloudUser.uid, null, false);
+                showCloudAlert("The remembered vault unlock was removed from this device.", "success");
+            } catch (error) {
+                console.error("Could not forget the remembered vault unlock:", error);
+                showCloudAlert(`Could not remove the remembered vault unlock: ${error.message}`, "error");
+            } finally {
+                if (button) button.disabled = false;
+            }
         }
 
         function initializeCloudSync() {
@@ -1787,6 +1911,7 @@
         }
 
         async function toggleCloudAuth() {
+            closePlannerMenu();
             if (!firebaseAuth) return;
             try {
                 if (cloudUser) {
@@ -1909,6 +2034,134 @@
             if (!window.isSecureContext || !window.crypto?.subtle) {
                 throw new Error("Private cloud sync requires a secure HTTPS connection and a browser with Web Crypto support.");
             }
+        }
+
+        function openCloudVaultDeviceKeyDatabase() {
+            if (!window.indexedDB) {
+                throw new Error("This browser does not support remembering a vault unlock on this device.");
+            }
+            return new Promise((resolve, reject) => {
+                const request = window.indexedDB.open(CLOUD_VAULT_DEVICE_DB, 1);
+                let settled = false;
+                request.onupgradeneeded = () => {
+                    const database = request.result;
+                    if (!database.objectStoreNames.contains(CLOUD_VAULT_DEVICE_STORE)) {
+                        database.createObjectStore(CLOUD_VAULT_DEVICE_STORE, { keyPath: "uid" });
+                    }
+                };
+                request.onsuccess = () => {
+                    if (settled) {
+                        request.result.close();
+                        return;
+                    }
+                    resolve(request.result);
+                };
+                request.onerror = () => {
+                    settled = true;
+                    reject(request.error || new Error("Could not open this device's vault-key storage."));
+                };
+                request.onblocked = () => {
+                    settled = true;
+                    reject(new Error("Vault-key storage is blocked by another open planner tab. Close other planner tabs and try again."));
+                };
+            });
+        }
+
+        function isRememberableCloudVaultKey(key) {
+            return Boolean(key &&
+                key.type === "secret" &&
+                key.extractable === false &&
+                key.algorithm?.name === "AES-GCM" &&
+                key.usages?.includes("encrypt") &&
+                key.usages?.includes("decrypt"));
+        }
+
+        async function getRememberedCloudVaultKey(uid) {
+            const database = await openCloudVaultDeviceKeyDatabase();
+            return new Promise((resolve, reject) => {
+                let transaction;
+                try {
+                    transaction = database.transaction(CLOUD_VAULT_DEVICE_STORE, "readonly");
+                    const request = transaction.objectStore(CLOUD_VAULT_DEVICE_STORE).get(uid);
+                    request.onsuccess = () => {
+                        const record = request.result;
+                        resolve(record?.uid === uid ? record : null);
+                    };
+                    request.onerror = () => reject(request.error || new Error("Could not read the remembered vault key."));
+                    transaction.oncomplete = () => database.close();
+                    transaction.onerror = () => {
+                        database.close();
+                        reject(transaction.error || new Error("Could not read the remembered vault key."));
+                    };
+                    transaction.onabort = () => {
+                        database.close();
+                        reject(transaction.error || new Error("Reading the remembered vault key was cancelled."));
+                    };
+                } catch (error) {
+                    database.close();
+                    reject(error);
+                }
+            });
+        }
+
+        async function updateRememberedCloudVaultKey(uid, key, remember) {
+            if (!uid) throw new Error("A signed-in account is required to remember its vault unlock.");
+            if (remember && !isRememberableCloudVaultKey(key)) {
+                throw new Error("The vault key cannot be safely remembered by this browser.");
+            }
+            if (!remember && !window.indexedDB) return;
+            const database = await openCloudVaultDeviceKeyDatabase();
+            return new Promise((resolve, reject) => {
+                let transaction;
+                try {
+                    transaction = database.transaction(CLOUD_VAULT_DEVICE_STORE, "readwrite");
+                    const store = transaction.objectStore(CLOUD_VAULT_DEVICE_STORE);
+                    if (remember) store.put({ uid, key });
+                    else store.delete(uid);
+                    transaction.oncomplete = () => {
+                        database.close();
+                        resolve();
+                    };
+                    transaction.onerror = () => {
+                        database.close();
+                        reject(transaction.error || new Error("Could not update this device's remembered vault key."));
+                    };
+                    transaction.onabort = () => {
+                        database.close();
+                        reject(transaction.error || new Error("Updating this device's remembered vault key was cancelled."));
+                    };
+                } catch (error) {
+                    database.close();
+                    reject(error);
+                }
+            });
+        }
+
+        async function clearRememberedCloudVaultKeys() {
+            if (!window.indexedDB) return;
+            const database = await openCloudVaultDeviceKeyDatabase();
+            return new Promise((resolve, reject) => {
+                let transaction;
+                try {
+                    transaction = database.transaction(CLOUD_VAULT_DEVICE_STORE, "readwrite");
+                    transaction.objectStore(CLOUD_VAULT_DEVICE_STORE).clear();
+                    transaction.oncomplete = () => {
+                        database.close();
+                        resolve();
+                    };
+                    transaction.onerror = () => {
+                        database.close();
+                        reject(transaction.error || new Error("Could not clear remembered vault keys from this device."));
+                    };
+                    transaction.onabort = () => {
+                        database.close();
+                        reject(transaction.error || new Error("Clearing remembered vault keys was cancelled."));
+                    };
+                } catch (error) {
+                    database.close();
+                    reject(error);
+                }
+            });
         }
 
         function bytesToBase64(bytes) {
@@ -2106,6 +2359,27 @@
             return profile;
         }
 
+        async function restoreRememberedCloudVaultProfile(envelope, uid) {
+            if (!window.indexedDB) return null;
+            const rememberedRecord = await getRememberedCloudVaultKey(uid);
+            if (!rememberedRecord) return null;
+            const vaultKey = rememberedRecord.key;
+            if (!isRememberableCloudVaultKey(vaultKey)) {
+                await updateRememberedCloudVaultKey(uid, null, false);
+                throw new Error("The remembered vault key on this device is invalid. Enter your vault password to unlock it again.");
+            }
+            try {
+                const profile = await decryptCloudProfilePayload(envelope, uid, vaultKey);
+                cloudVaultKey = vaultKey;
+                cloudVaultUid = uid;
+                cloudVaultMetadata = getCloudVaultMetadata(envelope);
+                return profile;
+            } catch (error) {
+                await updateRememberedCloudVaultKey(uid, null, false);
+                throw error;
+            }
+        }
+
         async function encryptCloudProfile(profile, uid) {
             if (!cloudVaultKey || cloudVaultUid !== uid || !cloudVaultMetadata) {
                 throw new Error("Unlock this account's private cloud profile before syncing.");
@@ -2143,17 +2417,18 @@
                 "hidden rounded-lg border border-rose-800 bg-rose-950/50 p-3 text-sm text-rose-200";
             document.getElementById("cloudVaultRecoverySaved").checked = false;
             document.getElementById("cloudVaultRecoverySaved").onchange = updateCloudVaultRecoveryContinueButton;
+            document.getElementById("cloudVaultRememberDevice").checked = false;
             document.getElementById("cloudVaultConfirmGroup").classList.toggle("hidden", mode !== "create");
-            document.getElementById("cloudVaultSecretLabel").textContent = "Vault passphrase";
+            document.getElementById("cloudVaultSecretLabel").textContent = "Vault password";
             document.getElementById("cloudVaultSecretHint").textContent = mode === "create"
-                ? "Use a unique passphrase with at least 12 non-space characters. It is never sent to Firebase."
-                : "This is separate from your Google password. It is never sent to Firebase.";
+                ? "Use a unique password with at least 12 non-space characters. It is never sent to Firebase."
+                : "Separate from your Google password. You can use your browser's saved-password autofill.";
             secret.value = "";
             confirm.value = "";
             secret.disabled = false;
             confirm.disabled = false;
             secret.required = true;
-            secret.autocomplete = mode === "create" ? "new-password" : "off";
+            secret.autocomplete = mode === "create" ? "new-password" : "current-password";
             secret.minLength = mode === "create" ? 12 : 0;
             credentials.classList.remove("hidden");
             recoveryPanel.classList.add("hidden");
@@ -2162,10 +2437,10 @@
             submit.textContent = mode === "create" ? "Create private vault" : "Unlock";
             if (mode === "create") {
                 title.textContent = "Create your private cloud vault";
-                description.textContent = "Your budget profile will be encrypted in this browser before Firebase receives it. Choose a separate passphrase and keep the one-time recovery key safe. You will need one of them each time you unlock cloud sync in a browser session. The Firebase owner can see ciphertext, not decrypt it from the database alone; a website maintainer could still change future site code.";
+                description.textContent = "Your budget profile is encrypted in this browser before Firebase receives it. Choose a separate password and keep the one-time recovery key safe. You can optionally remember the unlock on this trusted device; the planner does not store your password.";
             } else {
                 title.textContent = "Unlock your private cloud profile";
-                description.textContent = "Firebase stores this profile as encrypted data. Enter your vault passphrase, or use your recovery key. Database access alone cannot decrypt it. Because the site maintainer controls the website code, this cannot protect against a malicious future code update.";
+                description.textContent = "Firebase stores this profile as encrypted data. Enter your vault password, or use your recovery key. Opt in to remember the unlock only on a trusted device; the planner does not store your password.";
             }
             cloudVaultDialogPromise = new Promise((resolve) => {
                 cloudVaultDialogResolve = resolve;
@@ -2183,23 +2458,35 @@
         async function handleCloudVaultSubmit(event) {
             event.preventDefault();
             const error = document.getElementById("cloudVaultError");
+            const submit = document.getElementById("cloudVaultSubmit");
             error.classList.add("hidden");
             if (cloudVaultDialogMode === "create" && pendingVaultRecoveryKey) {
                 if (!document.getElementById("cloudVaultRecoverySaved").checked) return;
-                finishCloudVaultDialog({ created: true });
+                submit.disabled = true;
+                try {
+                    if (document.getElementById("cloudVaultRememberDevice").checked) {
+                        await updateRememberedCloudVaultKey(cloudVaultUidPending, cloudVaultKey, true);
+                    }
+                    finishCloudVaultDialog({ created: true });
+                } catch (rememberError) {
+                    console.error("Could not remember the new vault unlock on this device:", rememberError);
+                    error.textContent = `The vault is ready, but this device could not remember it: ${rememberError.message}`;
+                    error.className = "rounded-lg border border-rose-800 bg-rose-950/50 p-3 text-sm text-rose-200";
+                    error.classList.remove("hidden");
+                    submit.disabled = false;
+                }
                 return;
             }
 
             const secret = document.getElementById("cloudVaultSecret").value;
-            const submit = document.getElementById("cloudVaultSubmit");
             submit.disabled = true;
             try {
                 if (cloudVaultDialogMode === "create") {
                     const confirm = document.getElementById("cloudVaultConfirm").value;
                     if (Array.from(secret).filter((character) => !/\s/u.test(character)).length < 12) {
-                        throw new Error("Choose a passphrase with at least 12 non-space characters.");
+                        throw new Error("Choose a password with at least 12 non-space characters.");
                     }
-                    if (secret !== confirm) throw new Error("The passphrases do not match.");
+                    if (secret !== confirm) throw new Error("The passwords do not match.");
                     const uid = cloudVaultUidPending;
                     pendingVaultRecoveryKey = await createCloudVault(secret, uid);
                     if (!cloudUser || cloudUser.uid !== uid || cloudVaultUidPending !== uid) {
@@ -2231,12 +2518,26 @@
                     clearCloudVaultKey();
                     return;
                 }
+                let rememberError = null;
+                try {
+                    await updateRememberedCloudVaultKey(
+                        uid,
+                        cloudVaultKey,
+                        document.getElementById("cloudVaultRememberDevice").checked
+                    );
+                } catch (deviceKeyError) {
+                    rememberError = deviceKeyError;
+                    console.error("Could not update this device's remembered vault unlock:", deviceKeyError);
+                }
                 document.getElementById("cloudVaultSecret").value = "";
                 finishCloudVaultDialog({ profile: unlockedProfile });
+                if (rememberError) {
+                    showCloudAlert(`The vault is unlocked, but this device's remember setting could not be saved: ${rememberError.message}`, "error");
+                }
             } catch (error) {
                 console.error("Could not unlock or create the private cloud vault:", error);
                 document.getElementById("cloudVaultError").textContent = error.name === "OperationError"
-                    ? "The vault could not be unlocked. The passphrase or recovery key may be incorrect, or the encrypted profile may be damaged."
+                    ? "The vault could not be unlocked. The password or recovery key may be incorrect, or the encrypted profile may be damaged."
                     : (error.message || "The vault could not be unlocked. Check your details and try again.");
                 error.className = "rounded-lg border border-rose-800 bg-rose-950/50 p-3 text-sm text-rose-200";
                 document.getElementById("cloudVaultError").classList.remove("hidden");
@@ -2247,16 +2548,16 @@
         function toggleCloudVaultSecretMode() {
             cloudVaultSecretMode = cloudVaultSecretMode === "passphrase" ? "recovery" : "passphrase";
             document.getElementById("cloudVaultSecretLabel").textContent =
-                cloudVaultSecretMode === "recovery" ? "Recovery key" : "Vault passphrase";
+                cloudVaultSecretMode === "recovery" ? "Recovery key" : "Vault password";
             document.getElementById("cloudVaultSecretHint").textContent =
                 cloudVaultSecretMode === "recovery"
                     ? "Enter the 43-character recovery key exactly as shown when the vault was created."
-                    : "This is separate from your Google password. It is never sent to Firebase.";
+                    : "Separate from your Google password. You can use your browser's saved-password autofill.";
             document.getElementById("cloudVaultSecret").value = "";
             document.getElementById("cloudVaultSecret").autocomplete =
-                "off";
+                cloudVaultSecretMode === "recovery" ? "off" : "current-password";
             document.getElementById("cloudVaultRecoveryToggle").textContent =
-                cloudVaultSecretMode === "recovery" ? "Use passphrase" : "Use recovery key";
+                cloudVaultSecretMode === "recovery" ? "Use password" : "Use recovery key";
             document.getElementById("cloudVaultSecret").focus();
         }
 
@@ -2370,9 +2671,17 @@
                         if (cloudVaultKey && cloudVaultUid === user.uid) {
                             cloudProfile = await decryptCloudProfilePayload(storedProfile, user.uid, cloudVaultKey);
                         } else {
-                            const unlocked = await openCloudVaultDialog("unlock", storedProfile, user.uid);
-                            if (!unlocked) return;
-                            cloudProfile = unlocked.profile;
+                            try {
+                                cloudProfile = await restoreRememberedCloudVaultProfile(storedProfile, user.uid);
+                            } catch (rememberError) {
+                                console.error("Could not use the remembered vault unlock on this device:", rememberError);
+                                showCloudAlert(`The remembered vault unlock could not be used. Enter your vault password to continue. ${rememberError.message}`, "warning");
+                            }
+                            if (!cloudProfile) {
+                                const unlocked = await openCloudVaultDialog("unlock", storedProfile, user.uid);
+                                if (!unlocked) return;
+                                cloudProfile = unlocked.profile;
+                            }
                         }
                     } else {
                         if (!storedProfile || typeof storedProfile !== "object" || Array.isArray(storedProfile)) {
@@ -2483,6 +2792,7 @@
                 ? shiftHours
                 : (weekBudget?.hours ?? (weekShifts.length ? shiftHours : currentProfile.hours ?? DEFAULT_PROFILE.hours));
             document.getElementById('hoursInput').value = hours;
+            document.getElementById('hourlyRateInput').value = currentProfile.hourlyRate;
 
             const sliders = weekBudget?.sliders || currentProfile.sliders || DEFAULT_PROFILE.sliders;
             Object.entries(sliders).forEach(([key, value]) => {
@@ -2672,10 +2982,30 @@ ${categoryRows}
         }
 
         function setupEventListeners() {
+            document.addEventListener("keydown", handlePlannerMenuKeydown);
             const hoursEl = document.getElementById('hoursInput');
             if (hoursEl) {
                 hoursEl.addEventListener('input', () => {
                     setSelectedWeekHoursMode("manual");
+                    updateCalculations();
+                });
+            }
+
+            const hourlyRateEl = document.getElementById('hourlyRateInput');
+            if (hourlyRateEl) {
+                hourlyRateEl.addEventListener('input', () => {
+                    const hourlyRate = hourlyRateEl.valueAsNumber;
+                    if (!Number.isFinite(hourlyRate) || hourlyRate < 0) return;
+                    currentProfile.hourlyRate = hourlyRate;
+                    updateCalculations();
+                });
+                hourlyRateEl.addEventListener('change', () => {
+                    const hourlyRate = hourlyRateEl.valueAsNumber;
+                    if (!Number.isFinite(hourlyRate) || hourlyRate < 0) {
+                        hourlyRateEl.value = currentProfile.hourlyRate;
+                        return;
+                    }
+                    currentProfile.hourlyRate = hourlyRate;
                     updateCalculations();
                 });
             }
@@ -2704,8 +3034,8 @@ ${categoryRows}
                 ? "Set Up Your Pay Profile"
                 : "Pay & Tax Settings";
             document.getElementById('profileModalDescription').textContent = isInitialSettingsSetup
-                ? "Enter your own details or skip to save an editable starter: $30/hour, tax code M (no student loan), 3.5% KiwiSaver, 40 hours/week and $500/week rent. This is not a national average. “Not now” will ask again next sign-in."
-                : "Configure hourly pay rate, NZ tax code, KiwiSaver, weekly rent, and default debt priority.";
+                ? "Enter your own tax and budget details or skip to save an editable starter: tax code M (no student loan), 3.5% KiwiSaver, 40 hours/week and $500/week rent. This is not a national average. Set your hourly rate beside the hours on the planner."
+                : "Configure NZ tax code, KiwiSaver, weekly rent, and default debt priority. Set your hourly rate beside the hours on the planner.";
             document.getElementById('profileModalCancel').textContent = isInitialSettingsSetup ? "Not now" : "Cancel";
             document.getElementById('profileModalSave').textContent = isInitialSettingsSetup ? "Save my settings" : "Save Settings";
             document.getElementById('useGenericSettingsButton').classList.toggle('hidden', !isInitialSettingsSetup);
@@ -2716,7 +3046,6 @@ ${categoryRows}
             const isHidden = modal.classList.contains('hidden');
             if (isHidden) {
                 const profileSettings = isInitialSettingsSetup ? GENERIC_PROFILE_SETTINGS : currentProfile;
-                document.getElementById('cfgHourlyRate').value = isInitialSettingsSetup ? "" : profileSettings.hourlyRate;
                 document.getElementById('cfgTaxCode').value = profileSettings.taxCode;
                 document.getElementById('cfgHours').value = isInitialSettingsSetup ? "" : profileSettings.hours;
                 document.getElementById('cfgWeeklyRent').value = profileSettings.weeklyRent ?? DEFAULT_PROFILE.weeklyRent;
@@ -2767,11 +3096,9 @@ ${categoryRows}
 
         function handleProfileSubmit(e) {
             e.preventDefault();
-            const hourlyRate = Number(document.getElementById('cfgHourlyRate').value);
             const typicalHours = Number(document.getElementById('cfgHours').value);
             const rentInput = document.getElementById('cfgWeeklyRent').value.trim();
             const weeklyRent = rentInput ? Number(rentInput) : DEFAULT_PROFILE.weeklyRent;
-            currentProfile.hourlyRate = Number.isFinite(hourlyRate) ? hourlyRate : GENERIC_PROFILE_SETTINGS.hourlyRate;
             currentProfile.hours = Number.isFinite(typicalHours) ? typicalHours : GENERIC_PROFILE_SETTINGS.hours;
             currentProfile.weeklyRent = Number.isFinite(weeklyRent) && weeklyRent >= 0 ? weeklyRent : DEFAULT_PROFILE.weeklyRent;
             document.getElementById('sliderRent').value = currentProfile.weeklyRent;

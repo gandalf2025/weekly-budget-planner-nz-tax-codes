@@ -23,7 +23,7 @@
 
     <main class="mx-auto max-w-4xl space-y-8 px-4 py-10 sm:px-6">
         <section>
-            <p class="text-sm font-medium text-blue-300">Last updated: 4 December 2026</p>
+            <p class="text-sm font-medium text-blue-300">Last updated: 6 December 2026</p>
             <h1 class="mt-2 text-3xl font-bold text-white">Privacy Policy</h1>
             <p class="mt-4 leading-7 text-slate-300">
                 This policy explains how the NZ Pay &amp; Weekly Budget Planner
@@ -71,24 +71,32 @@
                     After you create or unlock your private vault, the planner
                     encrypts your profile in your browser before sending it to
                     Firebase Realtime Database. It uses AES-GCM with a random
-                    encryption key; that key is protected by your passphrase
+                    encryption key; that key is protected by your vault
+                    password
                     and a separate, randomly generated recovery key. Your
-                    passphrase and recovery key are not sent to or stored in
-                    Firebase. Firebase database rules also restrict normal
-                    account access to that account's profile.
+                    password and recovery key are not sent to or stored in
+                    Firebase. If you opt into Remember this device, a
+                    non-exportable Web Crypto key is stored in this browser's
+                    IndexedDB so the vault can unlock after a reload; your
+                    password is not stored by the planner, though your browser
+                    may offer to save it in its password manager. Firebase
+                    database rules also restrict normal account access to that
+                    account's profile.
                 </li>
                 <li>
                     Signing out does not delete your cloud profile. It removes
                     the signed-in profile's local cached copy after a
                     successful final sync, but leaves the cloud copy available
-                    for your next sign-in.
+                    for your next sign-in. An opted-in remembered vault key
+                    remains on this device until you choose Forget vault unlock
+                    on this device or Delete all saved data.
                 </li>
             </ul>
             <p class="leading-7 text-slate-300">
                 The Firebase project owner can administer the database and
                 can see encrypted profile records and their technical
                 metadata, but database access alone does not provide the
-                passphrase or recovery key needed to decrypt a migrated
+                vault password or recovery key needed to decrypt a migrated
                 profile. Vault encryption does not hide Firebase
                 Authentication details such as account UID or email from the
                 project owner. Existing profiles created before vault encryption
@@ -106,12 +114,14 @@
             <p class="leading-7 text-slate-300">
                 Encryption does not make the browser copy encrypted, protect
                 against someone who controls your device, or hide information
-                while it is unlocked in the page. The site maintainer can
+                while it is unlocked in the page. If you choose Remember this
+                device, code running on this website can use the remembered
+                key without asking for your password. The site maintainer can
                 publish new website code, so a browser app cannot guarantee
                 protection against a malicious future code update that
                 captures information entered into the page. Use a unique
-                passphrase, keep the recovery key private, and review updates
-                from a maintainer you trust.
+                password, keep the recovery key private, and only remember
+                access on a trusted device.
             </p>
         </section>
 
@@ -123,7 +133,7 @@
                 your Firebase user identifier and, when provided, your Google
                 account email for sign-in status. The planner uses these to
                 associate your saved profile with your account; it does not
-                receive your Google password. Your vault passphrase is
+                receive your Google password. Your vault password is
                 separate from your Google password and is used only in the
                 browser to unlock the encrypted cloud profile.
             </p>
@@ -222,7 +232,7 @@
         <section class="space-y-3">
             <h2 class="text-xl font-semibold text-white">Security and changes</h2>
             <p class="leading-7 text-slate-300">
-                The vault passphrase must contain at least 12 non-space
+                The vault password must contain at least 12 non-space
                 characters. The
                 planner derives a key-wrapping key with PBKDF2
                 (SHA-256, 600,000 iterations) and a random salt, and encrypts
@@ -233,15 +243,19 @@
                 site owner; losing both means the encrypted cloud profile
                 cannot be recovered. Google account recovery does not recover
                 the vault. The unlocked encryption key is held only in page
-                memory; you must unlock the cloud profile again after a reload
-                or in a new browser session.
+                memory by default. If you opt into Remember this device, a
+                non-exportable copy of that key is stored in this browser's
+                IndexedDB so the vault can unlock after a reload. The password
+                itself is never stored. Use Forget vault unlock on this device
+                to remove it; signing out does not remove a remembered key.
             </p>
             <p class="leading-7 text-slate-300">
                 Encryption requires a secure HTTPS origin and a browser with
                 Web Crypto support. No internet service can guarantee perfect
-                security. Use a device and browser you trust, sign out on
-                shared devices, and avoid entering information you do not want
-                stored online. This policy may be updated as the planner
+                security. Use a device and browser you trust; forget any
+                remembered vault unlock before sharing the device, and sign
+                out on shared devices. Avoid entering information you do not
+                want stored online. This policy may be updated as the planner
                 changes; the date above identifies its latest revision.
             </p>
         </section>

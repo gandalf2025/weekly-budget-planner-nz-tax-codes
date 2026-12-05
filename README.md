@@ -48,11 +48,13 @@ before relying on the encrypted-profile write restriction.
 
 Before a cloud profile is written, the browser encrypts it with AES-GCM using
 a random key. That key is wrapped by a key derived from the user's separate
-vault passphrase (PBKDF2-SHA-256, 600,000 iterations, random salt) and by a
-one-time 256-bit recovery key. Neither secret is sent to Firebase or saved in
-browser storage; the recovery key is displayed once during setup. A
-Firebase project owner can see ciphertext and technical metadata, but cannot
-decrypt a migrated profile using database access alone. Encryption covers the
+vault password (PBKDF2-SHA-256, 600,000 iterations, random salt) and by a
+one-time 256-bit recovery key. Neither password nor recovery key is sent to
+Firebase or stored by the planner. Your browser may separately offer to save
+the password in its password manager. The recovery key is displayed once
+during setup. A Firebase project owner can see ciphertext and technical
+metadata, but cannot decrypt a migrated profile using database access alone.
+Encryption covers the
 planner profile, not Firebase Authentication metadata such as account UID or
 email. This is client-side encryption and does not protect against a malicious
 website update: the site maintainer controls the code served to browsers and
@@ -60,14 +62,20 @@ could change it to capture information entered in the page.
 
 On the first sign-in after this feature is deployed, each account must create
 a vault to encrypt its existing cloud profile. On other devices, enter the
-same passphrase or recovery key to unlock it. The encryption key stays only
-in page memory, so unlock again after a reload or in a new browser session.
+same password or recovery key to unlock it. By default, the encryption key
+stays only in page memory, so unlock again after a reload. If you opt into
+**Remember this device**, the browser stores a non-exportable Web Crypto key
+in IndexedDB so it can unlock the vault again in that browser profile. The
+planner never stores your password. Site code running on this origin can use a
+remembered key, so only enable this on a trusted, private device. Use **Forget
+vault unlock on this device** in the planner menu to remove it; **Delete all
+saved data** also clears remembered vault keys.
 Until an account completes that migration, its old Firebase profile remains
 plaintext and visible to the project owner. The recovery key is displayed
-once during setup and is not saved by the site. If you forget the passphrase,
+once during setup and is not saved by the site. If you forget the password,
 use the recovery key to unlock the profile; losing both means the cloud
 profile cannot be recovered. The Google account password cannot unlock or
-reset the vault. Choose a unique passphrase with at least 12 non-space
+reset the vault. Choose a unique password with at least 12 non-space
 characters.
 Migrating replaces the live database record, but does not erase any
 previously downloaded exports or database backup snapshots. Check Firebase
@@ -81,9 +89,10 @@ app cannot migrate them.
 The browser's local profile/cache remains in that browser's local storage and
 is not encrypted by the planner. It is not sent to the site maintainer, but
 someone with access to that browser profile, device, or a suitably privileged
-browser extension may read it. Use a trusted device and sign out on shared
-devices. Cloud encryption requires HTTPS and browser Web Crypto support; never
-enter a vault passphrase on a page with a browser certificate warning.
+browser extension may read it. Signing out does not remove an opted-in
+remembered vault key; forget it from the planner menu before sharing the
+device. Cloud encryption requires HTTPS and browser Web Crypto support; never
+enter a vault password on a page with a browser certificate warning.
 
 Google sign-in and Firebase Realtime Database can be used on Firebase's free
 Spark plan, subject to its current quotas. Do not upgrade to a billing plan
