@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Estimate NZ weekly take-home pay after PAYE, student loan, KiwiSaver and ACC. Plan rent, debt, savings and expenses with the free weekly budget planner.">
+    <meta name="description" content="Free NZ weekly take-home pay calculator built for hourly and shift workers. Estimate PAYE, student loan, KiwiSaver and plan a weekly budget.">
     <meta name="author" content="gandalf2025">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="theme-color" content="#020617">
@@ -16,12 +16,12 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="NZ Budget Planner">
     <meta property="og:title" content="NZ Weekly Pay Calculator &amp; Budget Planner">
-    <meta property="og:description" content="Estimate your NZ weekly take-home pay after PAYE, student loan, KiwiSaver and ACC, then plan rent, debt, savings and upcoming expenses.">
+    <meta property="og:description" content="Free NZ weekly take-home pay calculator built for hourly and shift workers. Estimate PAYE, student loan, KiwiSaver and plan a weekly budget.">
     <meta property="og:url" content="https://nzbudgetplanner.com/">
     <meta property="og:locale" content="en_NZ">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="NZ Pay &amp; Weekly Budget Planner">
-    <meta name="twitter:description" content="Estimate your NZ weekly take-home pay after PAYE, student loan, KiwiSaver and ACC, then plan rent, debt, savings and upcoming expenses.">
+    <meta name="twitter:title" content="NZ Weekly Pay Calculator for Hourly &amp; Shift Workers">
+    <meta name="twitter:description" content="Free NZ weekly take-home pay calculator built for hourly and shift workers. Estimate PAYE, student loan, KiwiSaver and plan a weekly budget.">
     <title>NZ Weekly Pay Calculator &amp; Budget Planner</title>
     <script type="application/ld+json">
         {
@@ -31,13 +31,14 @@
             "applicationCategory": "FinanceApplication",
             "operatingSystem": "Any",
             "url": "https://nzbudgetplanner.com/",
-            "description": "A New Zealand weekly pay estimator and budget planner for PAYE, student loan, KiwiSaver, ACC deductions and upcoming expenses.",
+            "description": "A free New Zealand weekly take-home pay calculator and budget planner built for hourly and shift workers with variable hours.",
             "inLanguage": "en-NZ",
             "isAccessibleForFree": true,
             "featureList": [
-                "Estimate New Zealand weekly take-home pay",
-                "Plan rent, debt, savings and upcoming expenses",
-                "Optionally use Google Calendar to plan shifts"
+                "Estimate New Zealand weekly take-home pay from hourly pay and variable hours",
+                "Estimate PAYE, student loan, KiwiSaver and ACC deductions",
+                "Plan rent, debt, savings and upcoming expenses from weekly net pay",
+                "Add or sync shifts with configurable unpaid break deductions"
             ],
             "author": {
                 "@type": "Person",
@@ -128,6 +129,59 @@
 
     <!-- Main Content Container -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <section class="space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-6" aria-labelledby="pay-budget-guide">
+            <div class="space-y-3">
+                <h2 id="pay-budget-guide" class="text-xl font-bold text-white">Free NZ weekly pay calculator for hourly and shift workers</h2>
+                <p class="text-sm leading-7 text-slate-300">
+                    Estimate weekly take-home pay from your hourly rate and the hours you actually work. This free
+                    NZ take-home pay calculator estimates PAYE, student loan, KiwiSaver and ACC deductions, then helps
+                    you build a weekly budget around your net pay. It is designed for hourly and shift workers whose
+                    hours and pay can change from week to week.
+                </p>
+            </div>
+
+            <div class="grid gap-6 md:grid-cols-2">
+                <div class="space-y-3">
+                    <h3 class="text-lg font-semibold text-slate-100">Variable hours, shifts and unpaid breaks</h3>
+                    <p class="text-sm leading-6 text-slate-300">
+                        Enter paid hours for the selected week, or add shifts manually and optionally sync them from
+                        Google Calendar. Shift entries can deduct unpaid breaks using your saved break settings before
+                        estimating pay. Update each week as your roster changes, then review the estimated PAYE,
+                        student loan, KiwiSaver and ACC deductions.
+                    </p>
+                    <h3 class="text-lg font-semibold text-slate-100">Plan a weekly budget from take-home pay</h3>
+                    <p class="text-sm leading-6 text-slate-300">
+                        Use the weekly budget planner to allocate estimated net pay to rent and housing, groceries,
+                        debt repayments, savings and flexible spending. Add dated expense goals to work out weekly
+                        set-asides, and adjust your plan when your hours or income vary.
+                    </p>
+                </div>
+
+                <div class="space-y-3">
+                    <h3 class="text-lg font-semibold text-slate-100">How much is student loan repayment per week in NZ?</h3>
+                    <p class="text-sm leading-6 text-slate-300">
+                        For its salary-and-wages estimate, this calculator uses a $464 weekly repayment threshold:
+                        when an SL tax code is selected, it estimates 12% of weekly gross pay above $464. At or below
+                        that threshold, the estimated deduction is $0. This is the planner's calculation assumption,
+                        not an official IRD determination; check
+                        <a class="text-blue-300 underline hover:text-blue-200" href="https://www.ird.govt.nz/">Inland Revenue (IRD)</a>
+                        for current rules and your circumstances.
+                    </p>
+                    <h3 class="text-lg font-semibold text-slate-100">What the take-home pay estimate includes</h3>
+                    <ul class="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-300">
+                        <li>Weekly gross pay based on the hourly rate and paid hours you enter.</li>
+                        <li>Estimated PAYE using the selected New Zealand tax code.</li>
+                        <li>Student loan, KiwiSaver and ACC deductions when selected or applicable.</li>
+                        <li>An optional IETC estimate for eligible tax settings.</li>
+                    </ul>
+                    <p class="text-xs leading-5 text-slate-400">
+                        This is a general budgeting and maths estimator, not an official Inland Revenue calculation,
+                        tax advice or a tax return. Results depend on your settings and may not cover every payroll situation.
+                    </p>
+                </div>
+            </div>
+        </section>
 
         <section class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3" aria-label="About this calculator">
             <p class="text-sm text-slate-300">Estimate your New Zealand weekly take-home pay, then plan housing, groceries, debt, savings and upcoming expenses.</p>
@@ -507,57 +561,6 @@
 
             </div>
         </div>
-        <section class="mt-8 space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-6" aria-labelledby="pay-budget-guide">
-            <div class="space-y-3">
-                <h2 id="pay-budget-guide" class="text-xl font-bold text-white">New Zealand weekly pay calculator and budget planner</h2>
-                <p class="text-sm leading-7 text-slate-300">
-                    Use this free NZ weekly pay calculator to estimate take-home pay from your hourly rate and paid hours.
-                    Choose your tax code and payroll settings to see estimated PAYE, ACC, KiwiSaver and student loan
-                    deductions, then plan a weekly budget from your estimated net pay.
-                </p>
-            </div>
-
-            <div class="grid gap-6 md:grid-cols-2">
-                <div class="space-y-3">
-                    <h3 class="text-lg font-semibold text-slate-100">What the take-home pay estimate includes</h3>
-                    <ul class="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-300">
-                        <li>Gross weekly pay based on the hourly rate and hours you enter.</li>
-                        <li>Estimated PAYE using the selected New Zealand tax code.</li>
-                        <li>ACC earners' levy, KiwiSaver and student loan deductions when selected.</li>
-                        <li>An optional IETC estimate for eligible tax settings.</li>
-                    </ul>
-                    <p class="text-sm leading-6 text-slate-400">
-                        This is a budgeting estimate, not an official Inland Revenue calculation or tax advice.
-                        Check current tax codes and guidance with
-                        <a class="text-blue-300 underline hover:text-blue-200" href="https://www.ird.govt.nz/">Inland Revenue (IRD)</a>.
-                    </p>
-                </div>
-
-                <div class="space-y-3">
-                    <h3 class="text-lg font-semibold text-slate-100">Plan a weekly budget from your net pay</h3>
-                    <p class="text-sm leading-6 text-slate-300">
-                        Allocate take-home pay to rent and housing, groceries, debt repayments, savings and flexible
-                        spending. Add dated expense goals to estimate weekly set-asides, or optionally use Google
-                        Calendar shifts to help plan your hours.
-                    </p>
-                    <h3 class="text-lg font-semibold text-slate-100">Common questions</h3>
-                    <details class="rounded-lg border border-slate-700 p-4">
-                        <summary class="cursor-pointer font-semibold text-slate-100">Is this an official IRD pay calculator?</summary>
-                        <p class="mt-2 text-sm leading-6 text-slate-300">
-                            No. It is an independent weekly pay estimator and budget planner. Results depend on the
-                            details you enter and may not cover every payroll situation.
-                        </p>
-                    </details>
-                    <details class="rounded-lg border border-slate-700 p-4">
-                        <summary class="cursor-pointer font-semibold text-slate-100">Can I use it as a weekly budget planner?</summary>
-                        <p class="mt-2 text-sm leading-6 text-slate-300">
-                            Yes. Use your estimated weekly net pay to plan essential costs, debt, savings and upcoming
-                            expenses. You can adjust allocations to fit your own priorities.
-                        </p>
-                    </details>
-                </div>
-            </div>
-        </section>
     </main>
 
     <footer class="border-t border-slate-800 bg-slate-900/70">
